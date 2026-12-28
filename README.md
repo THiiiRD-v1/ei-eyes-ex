@@ -9,7 +9,7 @@
 [![Wire Spec](https://img.shields.io/badge/Open%20Spec-Library--Independent-6366f1.svg)](docs/AEYES_SPEC.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **Joseph B. Tufano** (`THiiiRD-v1`) · *Oneiros Loom Observatory* · Pronounced *"aeyes"* (*For A(eye)s Only*) · Built under transparent human–AI [Distributed Authorship](https://doi.org/10.5281/zenodo.25142369)
+> **Joseph B. Tufano** (`THiiiRD-v1`) · *Oneiros Loom Observatory* · Pronounced *"A"-(eye)s-only* · Built under transparent human–AI [Distributed Authorship](https://doi.org/10.5281/zenodo.25142369)
 
 <p align="center">
   <a href="https://thiiird-v1.github.io/ei-eyes-ex/">
