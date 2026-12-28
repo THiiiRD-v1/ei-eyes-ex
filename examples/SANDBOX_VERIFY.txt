@@ -1,0 +1,24 @@
+========================================================================
+/eɪ/eyes/∃! (ei-eyes-ex) v4.5.0 — LIVE SANDBOX OUT-OF-BAND PINS
+========================================================================
+Edition 1 PNG SHA-256    : 7e096ca503fbeac1f1623ca45a60c3760cfded94e90512a98a50aa30cc93f262
+Edition 2 PNG SHA-256    : cfa2ba153f7d62efb87a13744f110817cc756595db6c418ca7af58af6508f0cd
+Sandbox Pinned Public VK : AEYES-VK-dbf119a9ff4ac03f0db4b8db5d3ecb997af83d546987b7c4e843abe24e1d86e6
+Edition 2 Manifest SHA   : c039c26ed550b63d540b014449c765a0523ccbecbe5f2d159d1a113d98d53df6
+Edition 2 Tree SHA       : 69208476422c3e4560bd3d6563e7172d67295797164081a154f12f6a7851f2c7
+Passphrase               : (empty string — Open Access)
+
+CLI VERIFICATION & UNPACK:
+  python3 -O aeyes/aeyes_apack1.py unpack examples/apack1_sandbox_ed2.png \
+    --out-dir ./sandbox_out \
+    --trusted-vkey "AEYES-VK-dbf119a9ff4ac03f0db4b8db5d3ecb997af83d546987b7c4e843abe24e1d86e6" \
+    --expected-manifest "c039c26ed550b63d540b014449c765a0523ccbecbe5f2d159d1a113d98d53df6" \
+    --expected-tree "69208476422c3e4560bd3d6563e7172d67295797164081a154f12f6a7851f2c7" \
+    --write-sha256sums
+  (cd ./sandbox_out && sha256sum -c APACK1_SHA256SUMS.txt)
+
+OFFLINE BROWSER STUDIO:
+  Open https://thiiird-v1.github.io/ei-eyes-ex/ (or local index.html), drop
+  examples/apack1_sandbox_ed2.png into Tab 1, paste the Sandbox Pinned
+  Public VK above, leave passphrase blank, and click Unlock & Verify.
+========================================================================

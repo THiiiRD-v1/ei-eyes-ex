@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use /eɪ/eyes/∃! (ei-eyes-ex), its wire specification, or the APACK1 studio in your work, please cite it as below."
+title: "/eɪ/eyes/∃! (ei-eyes-ex): Zero-Server Cryptographic Pixel Vaults, APACK1 Multi-File Directory Trees, and Ed25519 Living Portraits"
+type: software
+version: "v4.5.0"
+authors:
+  - family-names: "Tufano"
+    given-names: "Joseph B."
+    alias: "THiiiRD-v1"
+date-released: "2026-12-28"
+repository-code: "https://github.com/THiiiRD-v1/ei-eyes-ex"
+url: "https://thiiird-v1.github.io/ei-eyes-ex/"
+license: MIT
+keywords:
+  - steganography
+  - cryptography
+  - ed25519
+  - shamir-secret-sharing
+  - lsb-matching
+  - offline-first
+  - zero-server
+  - ai-continuity
+  - preservation
+references:
+  - type: article
+    title: "Distributed Authorship: A Methodology for Collaborative Creation"
+    authors:
+      - family-names: "Tufano"
+        given-names: "Joseph B."
+    year: 2026
+    doi: "10.5281/zenodo.25142369"

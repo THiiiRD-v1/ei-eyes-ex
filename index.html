@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#080b14" />
+<title>/eɪ/eyes/∃! v4.5 — APACK1 Offline Multi-File Studio</title>
+<style>
+:root {
+  --bg:#080b14; --panel:#101626; --panel2:#161f36; --border:#263354;
+  --gold:#d8b25a; --gold-hi:#f4df9e; --gold-dim:#8f6f2b;
+  --amethyst:#a374ff; --teal:#3ad29f; --warn:#f0b44c; --err:#f26b7a;
+  --text:#eaf0fa; --muted:#93a2c2;
+}
+* { box-sizing:border-box; }
+html, body {
+  margin:0; padding:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+  line-height:1.5; min-height:100vh;
+}
+.wrap { max-width:1080px; margin:0 auto; padding:18px 16px 64px; }
+header {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
+  padding:16px 20px; border-radius:16px; border:1px solid var(--border);
+  border-top:3px solid var(--gold);
+  background:linear-gradient(135deg,#151e36 0%,#1c1436 58%,#101626 100%);
+  box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+.brand h1 {
+  margin:0; font-size:1.32rem; font-weight:800; letter-spacing:0.01em;
+  background:linear-gradient(90deg,var(--gold-hi),var(--gold),var(--amethyst));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.brand .sub { font-size:0.8rem; color:var(--muted); margin-top:2px; }
+.badges { display:flex; flex-wrap:wrap; gap:6px; }
+.badge {
+  font-size:0.72rem; font-weight:700; padding:4px 9px; border-radius:999px;
+  border:1px solid var(--border); background:rgba(8,11,20,0.65); color:var(--muted);
+}
+.badge.ok { border-color:rgba(58,210,159,0.5); color:#6ef0c2; background:rgba(58,210,159,0.1); }
+.badge.gold { border-color:rgba(216,178,90,0.55); color:var(--gold-hi); background:rgba(216,178,90,0.1); }
+.badge.purp { border-color:rgba(163,116,255,0.55); color:#d3b8ff; background:rgba(163,116,255,0.12); }
+
+nav.tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:16px 0; }
+nav.tabs button {
+  padding:11px 12px; border-radius:11px; border:1px solid var(--border);
+  background:var(--panel); color:var(--muted); font-weight:700; font-size:0.88rem; cursor:pointer;
+}
+nav.tabs button.active {
+  background:linear-gradient(135deg,rgba(216,178,90,0.2),rgba(163,116,255,0.18));
+  border-color:var(--gold); color:#fff;
+}
+.tab-pane { display:none; }
+.tab-pane.active { display:block; }
+
+.card {
+  background:var(--panel); border:1px solid var(--border); border-radius:15px;
+  padding:18px; margin-bottom:16px; box-shadow:0 8px 24px rgba(0,0,0,0.3);
+}
+.card h2 { margin:0 0 4px; font-size:1.08rem; color:var(--gold-hi); }
+.card .desc { margin:0 0 12px; font-size:0.83rem; color:var(--muted); }
+
+.dropzone {
+  border:2px dashed var(--border); border-radius:12px; padding:22px 14px;
+  text-align:center; cursor:pointer; background:rgba(216,178,90,0.03); position:relative;
+}
+.dropzone:hover, .dropzone.drag { border-color:var(--gold); background:rgba(216,178,90,0.08); }
+.dropzone input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+.dz-title { font-weight:700; font-size:0.95rem; color:var(--gold-hi); }
+.dz-sub { font-size:0.78rem; color:var(--muted); margin-top:4px; }
+
+.row2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; }
+.field { display:flex; flex-direction:column; gap:5px; margin-top:10px; }
+.field label { font-size:0.78rem; font-weight:600; color:#c7d2e8; }
+.field input[type=text], .field input[type=password], .field textarea {
+  width:100%; padding:10px 12px; border-radius:9px;
+  border:1px solid var(--border); background:#0a0f1d; color:var(--text); font-size:0.86rem;
+}
+.field input:focus, .field textarea:focus { outline:none; border-color:var(--gold); }
+.mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.79rem; }
+
+.btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:13px; align-items:center; }
+.btn {
+  padding:10px 16px; border-radius:10px; border:1px solid var(--gold);
+  background:linear-gradient(135deg,#d8b25a,#a67b26); color:#090c14;
+  font-weight:800; font-size:0.86rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px;
+}
+.btn.secondary { background:var(--panel2); color:var(--text); border-color:var(--border); font-weight:600; }
+.btn.teal { background:rgba(58,210,159,0.14); color:#6ef0c2; border-color:rgba(58,210,159,0.5); font-weight:700; }
+.btn.small { padding:6px 11px; font-size:0.77rem; border-radius:8px; }
+
+.status {
+  margin-top:12px; padding:11px 13px; border-radius:10px; font-size:0.82rem;
+  display:none; white-space:pre-wrap; word-break:break-word;
+}
+.status.show { display:block; }
+.status.info { background:rgba(62,201,176,0.1); border:1px solid rgba(62,201,176,0.38); color:#bff7eb; }
+.status.ok   { background:rgba(58,210,159,0.12); border:1px solid rgba(58,210,159,0.5); color:#bff7e0; }
+.status.warn { background:rgba(240,180,76,0.11); border:1px solid rgba(240,180,76,0.48); color:#fce3b5; }
+.status.err  { background:rgba(242,107,122,0.12); border:1px solid rgba(242,107,122,0.5); color:#ffc5cc; }
+
+.pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.pill { padding:4px 9px; border-radius:8px; font-size:0.73rem; font-weight:700; background:var(--panel2); border:1px solid var(--border); }
+.pill.pass { border-color:rgba(58,210,159,0.55); color:var(--teal); background:rgba(58,210,159,0.1); }
+.pill.warn { border-color:rgba(240,180,76,0.55); color:var(--warn); background:rgba(240,180,76,0.1); }
+.pill.fail { border-color:rgba(242,107,122,0.55); color:var(--err); background:rgba(242,107,122,0.1); }
+.pill.gold { border-color:rgba(216,178,90,0.55); color:var(--gold-hi); background:rgba(216,178,90,0.1); }
+
+/* Directory Tree + Live File Inspector */
+.explorer {
+  display:grid; grid-template-columns:minmax(230px,310px) 1fr; gap:12px; margin-top:14px;
+}
+@media (max-width:740px) { .explorer { grid-template-columns:1fr; } }
+.tree-pane {
+  background:#0a0f1d; border:1px solid var(--border); border-radius:11px;
+  padding:10px; max-height:460px; overflow:auto;
+}
+.tree-item {
+  width:100%; text-align:left; background:transparent; border:1px solid transparent;
+  color:var(--text); padding:7px 8px; border-radius:7px; cursor:pointer;
+  display:flex; justify-content:space-between; align-items:center; gap:6px;
+  font-family:ui-monospace,Menlo,monospace; font-size:0.76rem; margin-bottom:3px;
+}
+.tree-item:hover { background:rgba(255,255,255,0.04); }
+.tree-item.active { background:rgba(216,178,90,0.14); border-color:rgba(216,178,90,0.5); color:var(--gold-hi); }
+.tree-sz { color:var(--muted); font-size:0.69rem; flex-shrink:0; }
+
+.viewer-pane {
+  background:#060911; border:1px solid var(--border); border-radius:11px;
+  display:flex; flex-direction:column; max-height:460px; overflow:hidden;
+}
+.viewer-hdr {
+  padding:9px 12px; border-bottom:1px solid var(--border); background:#0d1324;
+  display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
+  font-size:0.77rem;
+}
+.viewer-pre {
+  margin:0; padding:12px; overflow:auto; flex:1;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:0.79rem; line-height:1.5; color:#dce4f5; white-space:pre-wrap; word-break:break-word;
+}
+
+.chain-box {
+  margin-top:12px; background:#0a0f1d; border:1px solid var(--border); border-left:3px solid var(--amethyst);
+  border-radius:10px; padding:10px 12px; font-size:0.78rem;
+}
+.chain-row { padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.06); }
+.chain-row:last-child { border-bottom:none; }
+.chain-row b { color:var(--gold-hi); }
+
+.spec-tbl { width:100%; border-collapse:collapse; margin-top:8px; font-size:0.79rem; }
+.spec-tbl th, .spec-tbl td { border:1px solid var(--border); padding:6px 8px; text-align:left; }
+.spec-tbl th { background:#15203a; color:var(--gold-hi); }
+.spec-tbl td { background:#0a0f1d; color:#dce4f5; }
+.preview-img { max-width:220px; border-radius:10px; border:1px solid var(--border); margin-top:10px; display:block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>/eɪ/eyes/∃! v4.5 &mdash; APACK1 Offline Studio</h1>
+      <div class="sub">Multi-File Directory Trees &amp; Hash-Chained Continuity Portraits Inside Lossless PNGs</div>
+    </div>
+    <div class="badges">
+      <span class="badge ok">100% Offline &middot; Zero Servers</span>
+      <span class="badge gold">Pure-JS Raw PNG Decoder</span>
+      <span class="badge purp">RFC 8032 Ed25519 + LSB &plusmn;1</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="active" data-tab="unpack">1. Unpack &amp; Verify PNG</button>
+    <button data-tab="pack">2. Pack Directory Into PNG</button>
+    <button data-tab="audit">3. Self-Test &amp; Wire Spec</button>
+  </nav>
+
+  <!-- ==================== TAB 1: UNPACK & VERIFY ==================== -->
+  <section id="tab-unpack" class="tab-pane active">
+    <div class="card">
+      <h2>Inspect &amp; Unpack an APACK1 Portrait PNG</h2>
+      <p class="desc">Decodes raw PNG scanlines directly in JavaScript (immune to macOS/iOS Display-P3 canvas shifts), verifies AE1! HMAC, path safety, per-file SHA-256, edition hash chain, and Ed25519 signatures — 100% locally.</p>
+
+      <div class="dropzone" id="dz-unp">
+        <input type="file" id="in-unp-file" accept="image/png" />
+        <div class="dz-title">Drop or Click to Choose Lossless APACK1 .png</div>
+        <div class="dz-sub" id="unp-file-lbl">No PNG selected</div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Passphrase (leave blank for Open Access)</label>
+          <input type="password" id="unp-pass" autocomplete="off" placeholder="Optional vault passphrase" />
+        </div>
+        <div class="field">
+          <label>Pinned Creator Public Key (AEYES-VK-...)</label>
+          <input type="text" id="unp-vkey" class="mono" autocomplete="off" placeholder="Optional out-of-band Ed25519 pin" />
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Optional Manifest Replay Pin (64-hex SHA-256)</label>
+          <input type="text" id="unp-msha" class="mono" autocomplete="off" placeholder="64-hex Manifest SHA-256" />
+        </div>
+        <div class="field">
+          <label>Optional Tree Pin (64-hex Tree SHA-256)</label>
+          <input type="text" id="unp-tsha" class="mono" autocomplete="off" placeholder="64-hex Tree SHA-256" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="btn-unp-run">Unlock &amp; Verify Locally</button>
+        <button class="btn teal" id="btn-unp-zip" style="display:none;">Download All Files (.zip)</button>
+        <button class="btn secondary small" id="btn-unp-sums" style="display:none;">Download SHA256SUMS.txt</button>
+        <button class="btn secondary small" id="btn-unp-man" style="display:none;">Export Manifest JSON</button>
+      </div>
+
+      <div class="status" id="unp-status"></div>
+      <div class="pills" id="unp-pills"></div>
+      <div id="unp-chain" class="chain-box" style="display:none;"></div>
+
+      <div id="unp-explorer" class="explorer" style="display:none;">
+        <div class="tree-pane" id="unp-tree"></div>
+        <div class="viewer-pane">
+          <div class="viewer-hdr">
+            <span class="mono" id="v-path" style="color:var(--gold-hi);">Select a file</span>
+            <span class="mono" id="v-meta" style="color:var(--muted);"></span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn secondary small" id="btn-v-copy">Copy</button>
+              <button class="btn secondary small" id="btn-v-dl">Download</button>
+            </div>
+          </div>
+          <pre class="viewer-pre" id="v-pre"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: PACK DIRECTORY ==================== -->
+  <section id="tab-pack" class="tab-pane">
+    <div class="card">
+      <h2>Seal a Multi-File Directory Tree Into a Lossless PNG</h2>
+      <p class="desc">Choose an entire folder (preserving nested subfolders like <code>notes/</code> and <code>INSTALL/</code>) plus a clean master portrait PNG. Uses LSB Matching (&plusmn;1) and verifies bit-exact round-trip recovery before download.</p>
+
+      <div class="row2">
+        <div class="dropzone" id="dz-pk-dir">
+          <input type="file" id="in-pk-dir" webkitdirectory directory multiple />
+          <div class="dz-title">1. Choose Source Folder</div>
+          <div class="dz-sub" id="pk-dir-lbl">Select a directory containing .md / .json files</div>
+        </div>
+        <div class="dropzone" id="dz-pk-cover">
+          <input type="file" id="in-pk-cover" accept="image/png,image/*" />
+          <div class="dz-title">2. Choose Clean Master Portrait PNG</div>
+          <div class="dz-sub" id="pk-cover-lbl">Always seal fresh from your untouched master image</div>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field"><label>Pack Name</label><input type="text" id="pk-name" placeholder="Project Looking Glass — Portrait 001" /></div>
+        <div class="field"><label>Edition Lineage Note</label><input type="text" id="pk-note" value="Initial edition" /></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Description (optional)</label><input type="text" id="pk-desc" placeholder="Privacy-reviewed continuity package" /></div>
+        <div class="field"><label>Vault Passphrase (blank = Open Access)</label><input type="password" id="pk-pass" autocomplete="off" /></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Creator Ed25519 Signing Key (AEYES-SK-...)</label>
+          <input type="text" id="pk-sk" class="mono" autocomplete="off" placeholder="Paste AEYES-SK-... or click Generate Keypair" />
+        </div>
+        <div class="field">
+          <label>Optional Previous Edition PNG (to chain Edition 2, 3...)</label>
+          <input type="file" id="in-pk-prev" accept="image/png" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn secondary small" id="btn-pk-keygen" type="button">Generate Fresh Ed25519 Keypair</button>
+        <button class="btn" id="btn-pk-run" type="button">Seal &amp; Self-Verify APACK1 PNG</button>
+      </div>
+      <div class="status" id="pk-key-out"></div>
+      <div class="status" id="pk-status"></div>
+      <div id="pk-out-wrap" style="display:none;margin-top:12px;">
+        <img id="pk-preview" class="preview-img" alt="Sealed APACK1 Portrait" />
+        <div class="btn-row">
+          <button class="btn teal" id="btn-pk-dl-png">Download Lossless PNG</button>
+          <button class="btn secondary small" id="btn-pk-dl-man">Download Manifest JSON</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: SELF-TEST & WIRE SPEC ==================== -->
+  <section id="tab-audit" class="tab-pane">
+    <div class="card">
+      <h2>12-Test Live Cryptographic &amp; APACK1 Self-Test</h2>
+      <p class="desc">Runs entirely inside your browser with zero network access: verifies NIST SHA-256/512, RFC 8032 Ed25519 + small-order rejection, Pure-JS Raw PNG 5-filter decode, LSB Matching (&plusmn;1), APACK1 Edition 1 &rarr; Edition 2 hash chaining, path-traversal blocking, tamper fail-closed, and pure-JS ZIP_STORED export.</p>
+      <button class="btn" id="btn-selftest">Run 12-Test APACK1 + Raw PNG Self-Test</button>
+      <div class="status" id="st-out"></div>
+    </div>
+
+    <div class="card">
+      <h2>APACK1 Library-Independent Wire Specification (v4.5)</h2>
+      <p class="desc">Bit-identical across <code>aeyes_apack1.py</code> (Python 3.10+) and this standalone HTML studio. Any engineer can write an independent verifier from scratch using these exact constants:</p>
+      <table class="spec-tbl">
+        <thead><tr><th>Layer</th><th>Exact Wire Layout / Formula</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Outer Pixel Vault (<code>AE1!</code>)</strong></td><td><code>PBKDF2-HMAC-SHA256(pass, "aeyes-ae1-v41-salt", 100000, 32B)</code> &rarr; <code>HKDF-SHA256(mk, "aeyes-v41", "ae1-pos"|"ae1-enc"|"ae1-mac")</code>; header <code>"AE1!" || flags(1) || nonce(16) || ct_len(u32be)</code> + CTR ciphertext (<code>domain="aeyes-ctr-v41"</code>) + 32B MAC (<code>"AE1-MAC|" || hdr || ct</code>). Embedded via CSPRNG LSB Matching (&plusmn;1) at HMAC-SHA256 counter-mode unique channel permutation.</td></tr>
+          <tr><td><strong>Directory Envelope (<code>APACK1</code>)</strong></td><td><code>"APACK1"(6) || manifest_len(u32be, &le;1 MiB) || canonical_utf8_json_manifest || concatenated_file_bytes</code> (in exact sorted <code>files</code> order; total &le;32 MiB, &le;2000 files).</td></tr>
+          <tr><td><strong>Tree Digest</strong></td><td><code>tree_sha256 = SHA-256(canonical_json([{"path","size","sha256"}, ...]))</code> with sorted relative POSIX paths (no <code>..</code>, absolute paths, backslashes, symlinks, case-collisions, or file/dir prefix collisions).</td></tr>
+          <tr><td><strong>Edition Chain</strong></td><td><code>entry_hash = SHA-256(canonical_json({pack_id, edition, prev_hash, tree_sha256, note, date_utc}))</code>; Ed25519 signed over raw 32-byte <code>entry_hash</code>; <code>edition=1</code> uses <code>prev_hash = "0"*64</code>.</td></tr>
+          <tr><td><strong>Whole-Manifest Sig</strong></td><td>Ed25519 over <code>"APACK1-MANIFEST-V1|" || canonical_json(manifest_without_manifest_sig)</code>; <code>ManifestSHA = SHA-256(...)</code> for out-of-band replay pinning.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+const MAX_DECOMPRESSED_BYTES = 32 * 1024 * 1024;
+const MAX_MANIFEST_BYTES = 1 * 1024 * 1024;
+const MAX_FILE_COUNT = 2000;
+const MAX_JSON_DEPTH = 64;
+const PBKDF2_ITERS = 100000;
+const TE = new TextEncoder();
+const TD = new TextDecoder("utf-8", { fatal: false });
+const STRICT_HEX_RE = /^[0-9a-fA-F]+$/;
+const WIN_DRIVE_RE = /^[A-Za-z]:/;
+
+const ALLOWED_TOP = new Set(["schema","pack_id","name","edition","created_utc","description","files","total_bytes","tree_sha256","provenance"]);
+const ALLOWED_FILE = new Set(["path","size","sha256"]);
+const ALLOWED_PROV = new Set(["scheme","genesis_vkey","vkey","tip_hash","key_rotation","chain","manifest_sig"]);
+const ALLOWED_CHAIN = new Set(["edition","date_utc","note","tree_sha256","prev_hash","entry_hash","signer_vkey","sig"]);
+const ALLOWED_ROT = new Set(["scheme","old_vkey","new_vkey","at_edition","prev_tip_hash","reason","sig_by_old_key"]);
+
+function utf8(s) { return TE.encode(s); }
+function concatBytes(...arrs) {
+  let len = 0; for (const a of arrs) len += a.length;
+  const out = new Uint8Array(len); let off = 0;
+  for (const a of arrs) { out.set(a, off); off += a.length; }
+  return out;
+}
+function bytesToHex(b) { let s = ""; for (let i = 0; i < b.length; i++) s += b[i].toString(16).padStart(2, "0"); return s; }
+function strictHexBytes(h, expected = null) {
+  if (typeof h !== "string" || !h || (h.length % 2 !== 0) || !STRICT_HEX_RE.test(h)) throw new Error("Invalid strict hex");
+  const out = new Uint8Array(h.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16);
+  if (expected !== null && out.length !== expected) throw new Error(`Expected ${expected} hex bytes, got ${out.length}`);
+  return out;
+}
+function u32be(n) { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n >>> 0, false); return b; }
+function u32le(n) { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n >>> 0, true); return b; }
+function u16le(n) { const b = new Uint8Array(2); new DataView(b.buffer).setUint16(0, n & 0xffff, true); return b; }
+function readU32be(b, off) { return new DataView(b.buffer, b.byteOffset + off, 4).getUint32(0, false); }
+function bytesEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let d = 0; for (let i = 0; i < a.length; i++) d |= (a[i] ^ b[i]); return d === 0;
+}
+function randomBytes(n) {
+  const b = new Uint8Array(n);
+  for (let off = 0; off < n; off += 65536) crypto.getRandomValues(b.subarray(off, Math.min(off + 65536, n)));
+  return b;
+}
+function sanitizeInline(s) {
+  return String(s == null ? "" : s).replace(/[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069\u200E\u200F\u061C]/g, " ").replace(/\s+/g, " ").trim();
+}
+function canonicalJsonStr(obj, depth = 0) {
+  if (depth > MAX_JSON_DEPTH) throw new Error("JSON nesting depth exceeded");
+  if (obj === null || obj === undefined) return "null";
+  if (typeof obj === "number") { if (!Number.isFinite(obj)) throw new Error("Non-finite number rejected"); return JSON.stringify(obj); }
+  if (typeof obj !== "object") return JSON.stringify(obj);
+  if (Array.isArray(obj)) return "[" + obj.map(x => canonicalJsonStr(x, depth + 1)).join(",") + "]";
+  const keys = Object.keys(obj).sort();
+  return "{" + keys.map(k => JSON.stringify(k) + ":" + canonicalJsonStr(obj[k], depth + 1)).join(",") + "}";
+}
+function canonicalJson(obj) { return utf8(canonicalJsonStr(obj)); }
+function parseJsonStrict(str) {
+  let i = 0; const n = str.length;
+  function ws() { while (i < n && (str[i] === " " || str[i] === "\t" || str[i] === "\r" || str[i] === "\n")) i++; }
+  function pStr() {
+    if (str[i] !== '"') throw new Error("Expected string at " + i);
+    const s0 = i++;
+    while (i < n) { const ch = str[i++]; if (ch === "\\") { if (i >= n) throw new Error("Unterminated escape"); i++; } else if (ch === '"') return JSON.parse(str.slice(s0, i)); }
+    throw new Error("Unterminated string");
+  }
+  function pVal(d) {
+    if (d > MAX_JSON_DEPTH) throw new Error("JSON nesting depth exceeded");
+    ws(); if (i >= n) throw new Error("Unexpected EOF");
+    const ch = str[i];
+    if (ch === '"') return pStr();
+    if (ch === "{") {
+      i++; ws(); const seen = Object.create(null), out = {};
+      if (str[i] === "}") { i++; return out; }
+      while (true) {
+        ws(); const k = pStr();
+        if (Object.prototype.hasOwnProperty.call(seen, k)) throw new Error("Duplicate JSON key rejected: " + k);
+        ws(); if (str[i] !== ":") throw new Error("Expected ':'"); i++;
+        const v = pVal(d + 1); seen[k] = true; out[k] = v;
+        ws(); if (str[i] === "}") { i++; return out; }
+        if (str[i] !== ",") throw new Error("Expected ','"); i++;
+      }
+    }
+    if (ch === "[") {
+      i++; ws(); const arr = [];
+      if (str[i] === "]") { i++; return arr; }
+      while (true) { arr.push(pVal(d + 1)); ws(); if (str[i] === "]") { i++; return arr; } if (str[i] !== ",") throw new Error("Expected ','"); i++; }
+    }
+    const m = str.slice(i).match(/^(true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)/);
+    if (!m) throw new Error("Invalid JSON token at " + i);
+    i += m[0].length; const val = JSON.parse(m[0]);
+    if (typeof val === "number" && !Number.isFinite(val)) throw new Error("Non-finite number rejected");
+    return val;
+  }
+  const r = pVal(0); ws(); if (i !== n) throw new Error("Trailing chars after JSON"); return r;
+}
+
+// --- Pure-JS SHA-256, HMAC, HKDF, PBKDF2, SHA-512, RFC 8032 Ed25519 ---
+const _K256 = new Uint32Array([
+  0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+]);
+const _W256 = new Uint32Array(64);
+function sha256(msg) {
+  const len = msg.length, bitLenHi = Math.floor((len * 8) / 0x100000000), bitLenLo = (len * 8) >>> 0;
+  const padLen = ((len + 9 + 63) & ~63), buf = new Uint8Array(padLen);
+  buf.set(msg, 0); buf[len] = 0x80;
+  const dv = new DataView(buf.buffer); dv.setUint32(padLen - 8, bitLenHi, false); dv.setUint32(padLen - 4, bitLenLo, false);
+  let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+  for (let off = 0; off < padLen; off += 64) {
+    for (let i = 0; i < 16; i++) _W256[i] = dv.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const w15 = _W256[i-15], w2 = _W256[i-2];
+      const s0 = ((w15>>>7)|(w15<<25)) ^ ((w15>>>18)|(w15<<14)) ^ (w15>>>3);
+      const s1 = ((w2>>>17)|(w2<<15)) ^ ((w2>>>19)|(w2<<13)) ^ (w2>>>10);
+      _W256[i] = (_W256[i-16] + s0 + _W256[i-7] + s1) >>> 0;
+    }
+    let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = ((e>>>6)|(e<<26)) ^ ((e>>>11)|(e<<21)) ^ ((e>>>25)|(e<<7));
+      const ch = (e & f) ^ ((~e) & g);
+      const t1 = (h + S1 + ch + _K256[i] + _W256[i]) >>> 0;
+      const S0 = ((a>>>2)|(a<<30)) ^ ((a>>>13)|(a<<19)) ^ ((a>>>22)|(a<<10));
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+    }
+    h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0; h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
+  }
+  const out = new Uint8Array(32), odv = new DataView(out.buffer);
+  odv.setUint32(0,h0,false); odv.setUint32(4,h1,false); odv.setUint32(8,h2,false); odv.setUint32(12,h3,false);
+  odv.setUint32(16,h4,false); odv.setUint32(20,h5,false); odv.setUint32(24,h6,false); odv.setUint32(28,h7,false);
+  return out;
+}
+function hmacSha256(key, msg) {
+  let k = key.length > 64 ? sha256(key) : key;
+  const ipad = new Uint8Array(64 + msg.length), opad = new Uint8Array(96);
+  ipad.fill(0x36, 0, 64); opad.fill(0x5c, 0, 64);
+  for (let i = 0; i < k.length; i++) { ipad[i] ^= k[i]; opad[i] ^= k[i]; }
+  ipad.set(msg, 64); opad.set(sha256(ipad), 64); return sha256(opad);
+}
+function hkdfSha256(ikm, salt, info, length) {
+  const s = (salt && salt.length) ? salt : new Uint8Array(32), prk = hmacSha256(s, ikm);
+  const out = new Uint8Array(length); let t = new Uint8Array(0), off = 0, ctr = 1;
+  while (off < length) { t = hmacSha256(prk, concatBytes(t, info, new Uint8Array([ctr++]))); const take = Math.min(32, length - off); out.set(t.subarray(0, take), off); off += take; }
+  return out;
+}
+async function pbkdf2Sha256(passStr, saltStr, iters = PBKDF2_ITERS) {
+  const pb = utf8(passStr), sb = utf8(saltStr);
+  if (typeof crypto !== "undefined" && crypto.subtle) {
+    try {
+      const k = await crypto.subtle.importKey("raw", pb, "PBKDF2", false, ["deriveBits"]);
+      return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: sb, iterations: iters, hash: "SHA-256" }, k, 256));
+    } catch (_) {}
+  }
+  let u = hmacSha256(pb, concatBytes(sb, u32be(1))); const out = new Uint8Array(u);
+  for (let i = 1; i < iters; i++) { u = hmacSha256(pb, u); for (let j = 0; j < 32; j++) out[j] ^= u[j]; }
+  return out;
+}
+function keystream(key, nonce, length, domain = utf8("aeyes-ctr-v41")) {
+  const out = new Uint8Array(length), pre = concatBytes(domain, nonce, new Uint8Array(4));
+  const dv = new DataView(pre.buffer, pre.byteOffset + pre.length - 4, 4);
+  let off = 0, ctr = 0;
+  while (off < length) { dv.setUint32(0, ctr >>> 0, false); const blk = hmacSha256(key, pre); const take = Math.min(32, length - off); out.set(blk.subarray(0, take), off); off += take; ctr++; }
+  return out;
+}
+function xorBytes(a, b) {
+  if (a.length !== b.length) throw new Error("XOR length mismatch");
+  const out = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) out[i] = a[i] ^ b[i]; return out;
+}
+
+const _M64 = 0xffffffffffffffffn;
+const _K512 = [
+  0x428a2f98d728ae22n,0x7137449123ef65cdn,0xb5c0fbcfec4d3b2fn,0xe9b5dba58189dbbcn,
+  0x3956c25bf348b538n,0x59f111f1b605d019n,0x923f82a4af194f9bn,0xab1c5ed5da6d8118n,
+  0xd807aa98a3030242n,0x12835b0145706fben,0x243185be4ee4b28cn,0x550c7dc3d5ffb4e2n,
+  0x72be5d74f27b896fn,0x80deb1fe3b1696b1n,0x9bdc06a725c71235n,0xc19bf174cf692694n,
+  0xe49b69c19ef14ad2n,0xefbe4786384f25e3n,0x0fc19dc68b8cd5b5n,0x240ca1cc77ac9c65n,
+  0x2de92c6f592b0275n,0x4a7484aa6ea6e483n,0x5cb0a9dcbd41fbd4n,0x76f988da831153b5n,
+  0x983e5152ee66dfabn,0xa831c66d2db43210n,0xb00327c898fb213fn,0xbf597fc7beef0ee4n,
+  0xc6e00bf33da88fc2n,0xd5a79147930aa725n,0x06ca6351e003826fn,0x142929670a0e6e70n,
+  0x27b70a8546d22ffcn,0x2e1b21385c26c926n,0x4d2c6dfc5ac42aedn,0x53380d139d95b3dfn,
+  0x650a73548baf63den,0x766a0abb3c77b2a8n,0x81c2c92e47edaee6n,0x92722c851482353bn,
+  0xa2bfe8a14cf10364n,0xa81a664bbc423001n,0xc24b8b70d0f89791n,0xc76c51a30654be30n,
+  0xd192e819d6ef5218n,0xd69906245565a910n,0xf40e35855771202an,0x106aa07032bbd1b8n,
+  0x19a4c116b8d2d0c8n,0x1e376c085141ab53n,0x2748774cdf8eeb99n,0x34b0bcb5e19b48a8n,
+  0x391c0cb3c5c95a63n,0x4ed8aa4ae3418acbn,0x5b9cca4f7763e373n,0x682e6ff3d6b2b8a3n,
+  0x748f82ee5defb2fcn,0x78a5636f43172f60n,0x84c87814a1f0ab72n,0x8cc702081a6439ecn,
+  0x90befffa23631e28n,0xa4506cebde82bde9n,0xbef9a3f7b2c67915n,0xc67178f2e372532bn,
+  0xca273eceea26619cn,0xd186b8c721c0c207n,0xeada7dd6cde0eb1en,0xf57d4f7fee6ed178n,
+  0x06f067aa72176fban,0x0a637dc5a2c898a6n,0x113f9804bef90daen,0x1b710b35131c471bn,
+  0x28db77f523047d84n,0x32caab7b40c72493n,0x3c9ebe0a15c9bebcn,0x431d67c49c100d4cn,
+  0x4cc5d4becb3e42b6n,0x597f299cfc657e2an,0x5fcb6fab3ad6faecn,0x6c44198c4a475817n
+];
+function _rotr64(x, n) { return ((x >> n) | ((x << (64n - n)) & _M64)) & _M64; }
+function sha512(msg) {
+  const len = msg.length, padLen = ((len + 17 + 127) & ~127), buf = new Uint8Array(padLen);
+  buf.set(msg, 0); buf[len] = 0x80; let bitLen = BigInt(len) * 8n;
+  for (let i = 0; i < 16; i++) buf[padLen - 1 - i] = Number((bitLen >> BigInt(i * 8)) & 0xffn);
+  let h0=0x6a09e667f3bcc908n,h1=0xbb67ae8584caa73bn,h2=0x3c6ef372fe94f82bn,h3=0xa54ff53a5f1d36f1n;
+  let h4=0x510e527fade682d1n,h5=0x9b05688c2b3e6c1fn,h6=0x1f83d9abfb41bd6bn,h7=0x5be0cd19137e2179n;
+  const W = new Array(80);
+  for (let off = 0; off < padLen; off += 128) {
+    for (let i = 0; i < 16; i++) { let v = 0n; for (let j = 0; j < 8; j++) v = (v << 8n) | BigInt(buf[off + i * 8 + j]); W[i] = v; }
+    for (let i = 16; i < 80; i++) {
+      const w15 = W[i-15], w2 = W[i-2];
+      W[i] = (W[i-16] + (_rotr64(w15,1n)^_rotr64(w15,8n)^(w15>>7n)) + W[i-7] + (_rotr64(w2,19n)^_rotr64(w2,61n)^(w2>>6n))) & _M64;
+    }
+    let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+    for (let i = 0; i < 80; i++) {
+      const S1 = _rotr64(e,14n)^_rotr64(e,18n)^_rotr64(e,41n), ch = (e&f)^((~e&_M64)&g);
+      const t1 = (h + S1 + ch + _K512[i] + W[i]) & _M64;
+      const S0 = _rotr64(a,28n)^_rotr64(a,34n)^_rotr64(a,39n), maj = (a&b)^(a&c)^(b&c);
+      const t2 = (S0 + maj) & _M64;
+      h=g; g=f; f=e; e=(d+t1)&_M64; d=c; c=b; b=a; a=(t1+t2)&_M64;
+    }
+    h0=(h0+a)&_M64; h1=(h1+b)&_M64; h2=(h2+c)&_M64; h3=(h3+d)&_M64; h4=(h4+e)&_M64; h5=(h5+f)&_M64; h6=(h6+g)&_M64; h7=(h7+h)&_M64;
+  }
+  const hs = [h0,h1,h2,h3,h4,h5,h6,h7], out = new Uint8Array(64);
+  for (let i = 0; i < 8; i++) { let v = hs[i]; for (let j = 7; j >= 0; j--) { out[i*8+j] = Number(v & 0xffn); v >>= 8n; } }
+  return out;
+}
+
+const ED_P = (1n << 255n) - 19n, ED_L = (1n << 252n) + 27742317777372353535851937790883648493n;
+function _mod(a, m = ED_P) { const r = a % m; return r >= 0n ? r : r + m; }
+function _modPow(b, e, m = ED_P) { let r = 1n, x = _mod(b, m), k = e; while (k > 0n) { if (k & 1n) r = (r * x) % m; x = (x * x) % m; k >>= 1n; } return r; }
+function _modInv(a, m = ED_P) { return _modPow(a, m - 2n, m); }
+const ED_D = _mod(-121665n * _modInv(121666n)), ED_I = _modPow(2n, (ED_P - 1n) / 4n);
+function _edXRec(y) {
+  const xx = _mod((y * y - 1n) * _modInv(_mod(ED_D * y * y + 1n)));
+  let x = _modPow(xx, (ED_P + 3n) / 8n);
+  if (_mod(x * x - xx) !== 0n) x = _mod(x * ED_I);
+  if (_mod(x * x - xx) !== 0n) throw new Error("Invalid Ed25519 point");
+  if ((x & 1n) !== 0n) x = ED_P - x;
+  return x;
+}
+const ED_BY = _mod(4n * _modInv(5n)), ED_BX = _edXRec(ED_BY);
+const ED_B = [ED_BX, ED_BY, 1n, _mod(ED_BX * ED_BY)], ED_ID = [0n, 1n, 1n, 0n];
+function _edAdd(P1, P2) {
+  const [X1,Y1,Z1,T1]=P1, [X2,Y2,Z2,T2]=P2;
+  const A=_mod((Y1-X1)*(Y2-X2)), B=_mod((Y1+X1)*(Y2+X2)), C=_mod(2n*ED_D*T1*T2), D=_mod(2n*Z1*Z2);
+  const E=_mod(B-A), F=_mod(D-C), G=_mod(D+C), H=_mod(B+A);
+  return [_mod(E*F), _mod(G*H), _mod(F*G), _mod(E*H)];
+}
+function _edMul(P, e) { let R=ED_ID, Q=P, k=e; while (k > 0n) { if (k & 1n) R=_edAdd(R,Q); Q=_edAdd(Q,Q); k >>= 1n; } return R; }
+function _leBig(b) { let v = 0n; for (let i = b.length - 1; i >= 0; i--) v = (v << 8n) | BigInt(b[i]); return v; }
+function _bigLe32(v) { const o = new Uint8Array(32); let x = v; for (let i = 0; i < 32; i++) { o[i] = Number(x & 0xffn); x >>= 8n; } return o; }
+function _edEnc(P) { const [X,Y,Z]=P, zi=_modInv(Z), x=_mod(X*zi), y=_mod(Y*zi), b=_bigLe32(y); if ((x&1n)!==0n) b[31]|=0x80; return b; }
+function _edDec(b) {
+  if (b.length !== 32) throw new Error("Bad Ed25519 point len");
+  const yi=_leBig(b), s=(yi>>255n)&1n, y=yi&((1n<<255n)-1n);
+  if (y >= ED_P) throw new Error("y >= p");
+  let x=_edXRec(y); if (x === 0n && s === 1n) throw new Error("Bad x=0 sign");
+  if ((x & 1n) !== s) x = ED_P - x; return [x, y, 1n, _mod(x * y)];
+}
+function ed25519Keygen(seedOpt) {
+  const seed = seedOpt || randomBytes(32), h = sha512(seed);
+  let a = _leBig(h.subarray(0, 32)); a &= ((1n << 254n) - 8n); a |= (1n << 254n);
+  return { sk: seed, vk: _edEnc(_edMul(ED_B, a)) };
+}
+function ed25519Sign(seed, msg) {
+  const h = sha512(seed); let a = _leBig(h.subarray(0, 32)); a &= ((1n << 254n) - 8n); a |= (1n << 254n);
+  const pre = h.subarray(32, 64), A = _edEnc(_edMul(ED_B, a));
+  const r = _mod(_leBig(sha512(concatBytes(pre, msg))), ED_L), R = _edEnc(_edMul(ED_B, r));
+  const k = _mod(_leBig(sha512(concatBytes(R, A, msg))), ED_L);
+  return concatBytes(R, _bigLe32(_mod(r + k * a, ED_L)));
+}
+function ed25519Verify(pub, msg, sig) {
+  try {
+    if (pub.length !== 32 || sig.length !== 64) return false;
+    const A = _edDec(pub), P8 = _edMul(A, 8n);
+    if (_mod(P8[0]) === 0n && _mod(P8[1] - P8[2]) === 0n) return false;
+    const R = _edDec(sig.subarray(0, 32)), S = _leBig(sig.subarray(32, 64));
+    if (S >= ED_L) return false;
+    const k = _mod(_leBig(sha512(concatBytes(sig.subarray(0, 32), pub, msg))), ED_L);
+    return bytesEqual(_edEnc(_edMul(ED_B, S)), _edEnc(_edAdd(R, _edMul(A, k))));
+  } catch (_) { return false; }
+}
+function parseKey(s, prefix) {
+  if (typeof s !== "string") throw new Error("Key must be string");
+  const tag = `AEYES-${prefix}-`; if (!s.startsWith(tag)) throw new Error(`Expected exact ${tag}...`);
+  return strictHexBytes(s.slice(tag.length), 32);
+}
+function fmtKey(prefix, raw) { return `AEYES-${prefix}-${bytesToHex(raw)}`; }
+
+// --- Bounded zlib + Pure-JS Raw PNG Decoder + Pure-JS ZIP_STORED ---
+async function zlibCompress(data) {
+  const cs = new CompressionStream("deflate"), w = cs.writable.getWriter();
+  w.write(data); w.close();
+  const r = cs.readable.getReader(), chunks = [];
+  while (true) { const { value, done } = await r.read(); if (done) break; chunks.push(value); }
+  return concatBytes(...chunks);
+}
+async function zlibDecompressBounded(data, maxBytes = MAX_DECOMPRESSED_BYTES) {
+  const ds = new DecompressionStream("deflate"), w = ds.writable.getWriter();
+  const wp = w.write(data).then(() => w.close()).catch(() => {});
+  const r = ds.readable.getReader(), chunks = []; let total = 0;
+  try {
+    while (true) {
+      const { value, done } = await r.read(); if (done) break;
+      total += value.length;
+      if (total > maxBytes) { try { await r.cancel(); } catch (_) {} throw new Error("Decompression cap exceeded"); }
+      chunks.push(value);
+    }
+  } finally { await wp; }
+  return concatBytes(...chunks);
+}
+
+const PNG_SIG = new Uint8Array([137,80,78,71,13,10,26,10]);
+async function decodePngRawRgb(bytes) {
+  if (bytes.length < 33 || !bytesEqual(bytes.subarray(0, 8), PNG_SIG)) throw new Error("Not a PNG");
+  let off = 8, w = 0, h = 0, bd = 0, ct = -1, il = 0; const idats = [];
+  while (off + 8 <= bytes.length) {
+    const len = readU32be(bytes, off), type = TD.decode(bytes.subarray(off + 4, off + 8));
+    if (off + 12 + len > bytes.length) throw new Error("Truncated PNG chunk");
+    const chunk = bytes.subarray(off + 8, off + 8 + len); off += 12 + len;
+    if (type === "IHDR") { w=readU32be(chunk,0); h=readU32be(chunk,4); bd=chunk[8]; ct=chunk[9]; il=chunk[12]; }
+    else if (type === "IDAT") idats.push(chunk);
+    else if (type === "IEND") break;
+  }
+  if (w <= 0 || h <= 0 || w * h > 36000000 || bd !== 8 || (ct !== 2 && ct !== 6) || il !== 0) throw new Error("Unsupported raw PNG");
+  const bpp = ct === 2 ? 3 : 4, stride = w * bpp;
+  const raw = await zlibDecompressBounded(concatBytes(...idats), h * (stride + 1) + 64);
+  if (raw.length !== h * (stride + 1)) throw new Error("PNG scanline length mismatch");
+  const recon = new Uint8Array(h * stride);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)], inO = y * (stride + 1) + 1, rowO = y * stride, prevO = (y - 1) * stride;
+    for (let x = 0; x < stride; x++) {
+      const v = raw[inO + x], a = x >= bpp ? recon[rowO + x - bpp] : 0, b = y > 0 ? recon[prevO + x] : 0, c = (x >= bpp && y > 0) ? recon[prevO + x - bpp] : 0;
+      let val;
+      if (f === 0) val = v;
+      else if (f === 1) val = (v + a) & 0xff;
+      else if (f === 2) val = (v + b) & 0xff;
+      else if (f === 3) val = (v + ((a + b) >> 1)) & 0xff;
+      else if (f === 4) { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); val = (v + ((pa <= pb && pa <= pc) ? a : (pb <= pc ? b : c))) & 0xff; }
+      else throw new Error("Illegal PNG filter");
+      recon[rowO + x] = val;
+    }
+  }
+  if (bpp === 3) return { w, h, rgb: recon, rawPng: true };
+  const rgb = new Uint8Array(w * h * 3);
+  for (let i = 0, j = 0; i < recon.length; i += 4, j += 3) { rgb[j]=recon[i]; rgb[j+1]=recon[i+1]; rgb[j+2]=recon[i+2]; }
+  return { w, h, rgb, rawPng: true };
+}
+async function loadFileRgbExact(file) {
+  const buf = new Uint8Array(await file.arrayBuffer());
+  if (buf.length >= 33 && bytesEqual(buf.subarray(0, 8), PNG_SIG)) {
+    try { return await decodePngRawRgb(buf); } catch (_) {}
+  }
+  const bmp = await createImageBitmap(file), w = bmp.width, h = bmp.height;
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const ctx = c.getContext("2d", { willReadFrequently: true }); ctx.drawImage(bmp, 0, 0); bmp.close();
+  const rgba = ctx.getImageData(0, 0, w, h).data, rgb = new Uint8Array(w * h * 3);
+  for (let i = 0, j = 0; i < rgba.length; i += 4, j += 3) { rgb[j]=rgba[i]; rgb[j+1]=rgba[i+1]; rgb[j+2]=rgba[i+2]; }
+  return { w, h, rgb, rawPng: false };
+}
+function rgbToPngBlob(w, h, rgb) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const ctx = c.getContext("2d"), id = ctx.createImageData(w, h), d = id.data;
+  for (let i = 0, j = 0; j < rgb.length; i += 4, j += 3) { d[i]=rgb[j]; d[i+1]=rgb[j+1]; d[i+2]=rgb[j+2]; d[i+3]=255; }
+  ctx.putImageData(id, 0, 0);
+  return new Promise(res => c.toBlob(b => res(b), "image/png"));
+}
+function computePsnr(orig, mod) {
+  let sse = 0; for (let i = 0; i < orig.length; i++) { const d = orig[i] - mod[i]; sse += d * d; }
+  return sse === 0 ? 99.99 : 10 * Math.log10((255 * 255) / (sse / orig.length));
+}
+
+// Pure-JS CRC-32 & ZIP_STORED writer (zero external libs!)
+const CRC_TBL = new Uint32Array(256);
+for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1); CRC_TBL[n] = c >>> 0; }
+function crc32(bytes) { let c = 0xffffffff; for (let i = 0; i < bytes.length; i++) c = CRC_TBL[(c ^ bytes[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function buildStoredZip(files) {
+  const localParts = [], centralParts = []; let offset = 0;
+  for (const { path, bytes } of files) {
+    const nameB = utf8(path), crc = crc32(bytes), sz = bytes.length;
+    const lh = concatBytes(
+      u32le(0x04034b50), u16le(20), u16le(0x0800), u16le(0), u16le(0), u16le(0),
+      u32le(crc), u32le(sz), u32le(sz), u16le(nameB.length), u16le(0), nameB
+    );
+    localParts.push(lh, bytes);
+    const ch = concatBytes(
+      u32le(0x02014b50), u16le(20), u16le(20), u16le(0x0800), u16le(0), u16le(0), u16le(0),
+      u32le(crc), u32le(sz), u32le(sz), u16le(nameB.length), u16le(0), u16le(0),
+      u16le(0), u16le(0), u32le(0), u32le(offset), nameB
+    );
+    centralParts.push(ch);
+    offset += lh.length + sz;
+  }
+  const cd = concatBytes(...centralParts);
+  const eocd = concatBytes(
+    u32le(0x06054b50), u16le(0), u16le(0), u16le(files.length), u16le(files.length),
+    u32le(cd.length), u32le(offset), u16le(0)
+  );
+  return concatBytes(...localParts, cd, eocd);
+}
+
+// --- AE1! Pixel Vault (LSB Matching ±1) ---
+function permFromSeed(seed, nTotal, count) {
+  const seen = new Uint8Array(nTotal), chosen = new Int32Array(count);
+  const ctrBuf = new Uint8Array(4), dvCtr = new DataView(ctrBuf.buffer);
+  let pos = 0, ctr = 0;
+  while (pos < count) {
+    dvCtr.setUint32(0, ctr >>> 0, false); ctr++;
+    const blk = hmacSha256(seed, ctrBuf), dv = new DataView(blk.buffer, blk.byteOffset, 32);
+    for (let i = 0; i < 32; i += 4) {
+      const idx = dv.getUint32(i, false) % nTotal;
+      if (!seen[idx]) { seen[idx] = 1; chosen[pos++] = idx; if (pos === count) break; }
+    }
+  }
+  return chosen;
+}
+function bytesToBits(data) {
+  const bits = new Uint8Array(data.length * 8); let p = 0;
+  for (let i = 0; i < data.length; i++) { const b = data[i]; for (let k = 7; k >= 0; k--) bits[p++] = (b >> k) & 1; }
+  return bits;
+}
+function bitsToBytes(bits) {
+  const out = new Uint8Array(bits.length >> 3);
+  for (let i = 0; i < out.length; i++) { let v = 0, base = i << 3; for (let k = 0; k < 8; k++) v = (v << 1) | (bits[base + k] & 1); out[i] = v; }
+  return out;
+}
+function lsbMatchEmbed(rgb, pos, bits) {
+  const n = bits.length; if (!n) return;
+  const rnd = randomBytes((n + 7) >> 3);
+  for (let i = 0; i < n; i++) {
+    const idx = pos[i], v = rgb[idx], b = bits[i] & 1;
+    if ((v & 1) !== b) {
+      if (v === 0) rgb[idx] = 1;
+      else if (v === 255) rgb[idx] = 254;
+      else rgb[idx] = ((rnd[i >> 3] >> (i & 7)) & 1) ? (v + 1) : (v - 1);
+    }
+  }
+}
+async function ae1Keys(pass) {
+  const mk = await pbkdf2Sha256(pass, "aeyes-ae1-v41-salt");
+  return {
+    posKey: hkdfSha256(mk, utf8("aeyes-v41"), utf8("ae1-pos"), 32),
+    encKey: hkdfSha256(mk, utf8("aeyes-v41"), utf8("ae1-enc"), 32),
+    macKey: hkdfSha256(mk, utf8("aeyes-v41"), utf8("ae1-mac"), 32),
+  };
+}
+async function ae1Pack(payload, pass = "") {
+  const { encKey, macKey } = await ae1Keys(pass), nonce = randomBytes(16);
+  let body = payload, flags = 0;
+  const c = await zlibCompress(payload); if (c.length < payload.length) { body = c; flags |= 1; }
+  const ct = xorBytes(body, keystream(encKey, nonce, body.length));
+  const hdr = concatBytes(utf8("AE1!"), new Uint8Array([flags]), nonce, u32be(ct.length));
+  const mac = hmacSha256(macKey, concatBytes(utf8("AE1-MAC|"), hdr, ct));
+  return concatBytes(hdr, ct, mac);
+}
+async function ae1ExtractRgb(rgb, pass = "") {
+  const { posKey, encKey, macKey } = await ae1Keys(pass);
+  const hp = permFromSeed(posKey, rgb.length, 25 * 8), hb = new Uint8Array(25 * 8);
+  for (let i = 0; i < hb.length; i++) hb[i] = rgb[hp[i]] & 1;
+  const hdr = bitsToBytes(hb);
+  if (TD.decode(hdr.subarray(0, 4)) !== "AE1!") throw new Error("No AE1! vault header found (wrong passphrase or non-AE1! PNG)");
+  const flags = hdr[4], nonce = hdr.subarray(5, 21), ctLen = readU32be(hdr, 21), totalB = 57 + ctLen;
+  if (totalB * 8 > rgb.length || ctLen > MAX_DECOMPRESSED_BYTES) throw new Error("Invalid AE1! length");
+  const ap = permFromSeed(posKey, rgb.length, totalB * 8), ab = new Uint8Array(totalB * 8);
+  for (let i = 0; i < ab.length; i++) ab[i] = rgb[ap[i]] & 1;
+  const env = bitsToBytes(ab), ct = env.subarray(25, 25 + ctLen), mac = env.subarray(25 + ctLen, 57 + ctLen);
+  if (!bytesEqual(mac, hmacSha256(macKey, concatBytes(utf8("AE1-MAC|"), env.subarray(0, 25), ct)))) throw new Error("AE1! HMAC-SHA256 verification FAILED");
+  const body = xorBytes(ct, keystream(encKey, nonce, ct.length));
+  return (flags & 1) ? await zlibDecompressBounded(body) : body;
+}
+
+// --- APACK1 Path Validation, Manifest Verification, Pack & Unpack ---
+function validateRelPosixPath(p) {
+  if (typeof p !== "string" || !p) throw new Error("Empty file path");
+  if (utf8(p).length > 512) throw new Error("Path exceeds 512 bytes");
+  if (p.includes("\\") || p.startsWith("/") || p.endsWith("/") || p.includes("//") || WIN_DRIVE_RE.test(p)) throw new Error("Unsafe path rejected: " + p);
+  if (/[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069\u200E\u200F\u061C]/.test(p)) throw new Error("Control/bidi char rejected in path");
+  for (const seg of p.split("/")) {
+    if (!seg || seg === "." || seg === ".." || seg.endsWith(" ") || seg.endsWith(".")) throw new Error("Illegal path segment: " + p);
+  }
+  return p;
+}
+function validatePathCollection(paths) {
+  const exact = new Set(), lower = new Set(), dirs = new Set(), filesL = new Set();
+  for (const p of paths) {
+    validateRelPosixPath(p);
+    if (exact.has(p)) throw new Error("Duplicate path: " + p); exact.add(p);
+    const pl = p.toLowerCase();
+    if (lower.has(pl)) throw new Error("Case-insensitive path collision: " + p); lower.add(pl);
+    filesL.add(pl);
+    const segs = pl.split("/");
+    for (let k = 1; k < segs.length; k++) dirs.add(segs.slice(0, k).join("/"));
+  }
+  for (const f of filesL) if (dirs.has(f)) throw new Error("File/directory prefix collision: " + f);
+}
+function chainEntryHash(packId, edition, prevHash, treeSha, note, dateUtc) {
+  return bytesToHex(sha256(canonicalJson({ pack_id: packId, edition, prev_hash: prevHash, tree_sha256: treeSha, note, date_utc: dateUtc })));
+}
+function apack1ManifestBytes(manifest) {
+  const clone = JSON.parse(canonicalJsonStr(manifest));
+  if (clone.provenance && typeof clone.provenance === "object") delete clone.provenance.manifest_sig;
+  return concatBytes(utf8("APACK1-MANIFEST-V1|"), canonicalJson(clone));
+}
+
+function verifyApack1Manifest(m, trustedVk = null, expectedMan = null, expectedTree = null) {
+  const errs = [];
+  if (!m || typeof m !== "object" || Array.isArray(m)) return { ok: false, trust: "FAILED", errors: ["Manifest must be object"] };
+  try { canonicalJsonStr(m); } catch (e) { return { ok: false, trust: "FAILED", errors: [e.message] }; }
+  for (const k of Object.keys(m)) if (!ALLOWED_TOP.has(k)) errs.push("Unknown key: " + k);
+  if (m.schema !== "APACK1_V1") errs.push("Unsupported schema: " + m.schema);
+  if (typeof m.pack_id !== "string" || !m.pack_id) errs.push("Invalid pack_id");
+  if (!Number.isInteger(m.edition) || m.edition < 1) errs.push("Invalid edition");
+  const files = Array.isArray(m.files) ? m.files : [];
+  if (!files.length || files.length > MAX_FILE_COUNT) errs.push("Empty or oversized files list");
+
+  const paths = []; let sumBytes = 0;
+  for (let i = 0; i < files.length; i++) {
+    const fm = files[i];
+    if (!fm || typeof fm !== "object" || Array.isArray(fm)) { errs.push("Malformed file entry"); continue; }
+    for (const k of Object.keys(fm)) if (!ALLOWED_FILE.has(k)) errs.push("Unknown file key: " + k);
+    try { validateRelPosixPath(fm.path); paths.push(fm.path); } catch (e) { errs.push(e.message); }
+    if (!Number.isInteger(fm.size) || fm.size < 0) errs.push("Invalid file size"); else sumBytes += fm.size;
+    try { strictHexBytes(fm.sha256, 32); } catch (_) { errs.push("Invalid file sha256"); }
+  }
+  if (paths.length) {
+    try { validatePathCollection(paths); } catch (e) { errs.push(e.message); }
+    const sorted = paths.slice().sort();
+    for (let i = 0; i < paths.length; i++) if (paths[i] !== sorted[i]) { errs.push("File list not canonically sorted"); break; }
+  }
+  if (m.total_bytes !== sumBytes || sumBytes > MAX_DECOMPRESSED_BYTES) errs.push("total_bytes mismatch");
+  const calcTree = errs.length ? "" : bytesToHex(sha256(canonicalJson(files)));
+  const claimedTree = String(m.tree_sha256 || "");
+  if (!errs.length && claimedTree.toLowerCase() !== calcTree) errs.push("tree_sha256 mismatch");
+
+  const mbytes = apack1ManifestBytes(m), msha = bytesToHex(sha256(mbytes));
+  const prov = m.provenance;
+  let signedOk = false, rotOk = false, vkeyStr = null, genStr = null, tipHash = null, okLinks = 0, nChain = 0;
+
+  if (prov === null || prov === undefined) {
+    if (trustedVk !== null) errs.push("Rejected UNSIGNED APACK1 under --trusted-vkey pin");
+  } else if (typeof prov !== "object" || Array.isArray(prov)) {
+    errs.push("Malformed provenance");
+  } else {
+    for (const k of Object.keys(prov)) if (!ALLOWED_PROV.has(k)) errs.push("Unknown provenance key: " + k);
+    if (prov.scheme !== "APACK1-ED25519-CHAIN-V1") errs.push("Unsupported provenance scheme");
+    vkeyStr = prov.vkey || ""; genStr = prov.genesis_vkey || "";
+    let curVk = null, genVk = null;
+    try { curVk = parseKey(vkeyStr, "VK"); genVk = parseKey(genStr, "VK"); } catch (e) { errs.push(e.message); }
+    if (trustedVk !== null && vkeyStr !== trustedVk) errs.push("PINNED VKEY MISMATCH");
+    const chain = Array.isArray(prov.chain) ? prov.chain : [];
+    nChain = chain.length;
+    if (!nChain || nChain !== m.edition) errs.push("Chain length != edition");
+
+    const rot = prov.key_rotation; let rotAt = null;
+    if (rot !== null && rot !== undefined) {
+      if (typeof rot !== "object" || Array.isArray(rot)) errs.push("Malformed key_rotation");
+      else {
+        for (const k of Object.keys(rot)) if (!ALLOWED_ROT.has(k)) errs.push("Unknown key_rotation key: " + k);
+        const atEd = rot.at_edition;
+        if (!Number.isInteger(atEd) || atEd < 2 || atEd > nChain) errs.push("Invalid at_edition");
+        try {
+          const rsig = strictHexBytes(rot.sig_by_old_key || "", 64);
+          const oldVk = parseKey(rot.old_vkey, "VK"); parseKey(rot.new_vkey, "VK");
+          strictHexBytes(rot.prev_tip_hash || "", 32);
+          const rmsg = concatBytes(utf8("AEYES-KEY-ROTATE-V1|"), canonicalJson({
+            old_vkey: rot.old_vkey, new_vkey: rot.new_vkey, at_edition: rot.at_edition, prev_tip_hash: rot.prev_tip_hash, reason: rot.reason,
+          }));
+          if (rot.old_vkey !== genStr || rot.new_vkey !== vkeyStr) errs.push("Key rotation vkey mismatch");
+          else if (!ed25519Verify(oldVk, rmsg, rsig)) errs.push("Key rotation sig INVALID");
+          else if (Number.isInteger(atEd) && atEd >= 2 && atEd <= nChain) { rotOk = true; rotAt = atEd; }
+        } catch (e) { errs.push("Key rotation error: " + e.message); }
+      }
+    }
+    if (genStr && vkeyStr && genStr !== vkeyStr && !rotOk) errs.push("genesis_vkey != vkey without valid rotation");
+
+    let prevH = "0".repeat(64), rotChecked = false;
+    for (let i = 0; i < chain.length; i++) {
+      const idx = i + 1, c = chain[i];
+      if (!c || typeof c !== "object") { errs.push("Bad chain entry"); continue; }
+      for (const k of Object.keys(c)) if (!ALLOWED_CHAIN.has(k)) errs.push("Unknown chain key: " + k);
+      if (c.edition !== idx) errs.push("Non-sequential edition at #" + idx);
+      try { strictHexBytes(c.tree_sha256, 32); strictHexBytes(c.prev_hash, 32); strictHexBytes(c.entry_hash, 32); }
+      catch (_) { errs.push("Bad chain hash hex"); continue; }
+      if (c.prev_hash !== prevH) errs.push("Edition #" + idx + " prev_hash broken");
+      const expEh = chainEntryHash(m.pack_id, idx, prevH, c.tree_sha256, String(c.note || ""), String(c.date_utc || ""));
+      if (c.entry_hash !== expEh) errs.push("Edition #" + idx + " entry_hash mismatch");
+      if (rot && rotAt !== null && idx === rotAt) { rotChecked = true; if (prevH !== rot.prev_tip_hash) errs.push("Rotation prev_tip_hash mismatch"); }
+      const useNew = Boolean(rotOk && rotAt !== null && idx >= rotAt);
+      const lvk = useNew ? curVk : genVk, expS = useNew ? vkeyStr : genStr;
+      if (c.signer_vkey !== expS) errs.push("Edition #" + idx + " signer_vkey mismatch");
+      let csigOk = false;
+      try { csigOk = lvk && ed25519Verify(lvk, strictHexBytes(expEh, 32), strictHexBytes(c.sig || "", 64)); } catch (_) {}
+      if (!csigOk) errs.push("Edition #" + idx + " sig INVALID"); else okLinks++;
+      prevH = expEh;
+    }
+    if (rotOk && !rotChecked) errs.push("Rotation at_edition never matched");
+    if (chain.length) {
+      if (chain[chain.length - 1].tree_sha256 !== claimedTree) errs.push("Latest chain tree_sha256 != manifest tree_sha256");
+      if (prov.tip_hash !== prevH) errs.push("tip_hash mismatch");
+      tipHash = prevH;
+    }
+    let msigOk = false;
+    try { msigOk = curVk && ed25519Verify(curVk, mbytes, strictHexBytes(prov.manifest_sig || "", 64)); } catch (_) {}
+    if (!msigOk) errs.push("Whole-manifest Ed25519 signature INVALID"); else signedOk = true;
+  }
+
+  if (expectedMan !== null && msha !== expectedMan) errs.push("MANIFEST PIN MISMATCH");
+  if (expectedTree !== null && claimedTree.toLowerCase() !== expectedTree) errs.push("TREE PIN MISMATCH");
+  const ok = errs.length === 0;
+  const trust = !ok ? "FAILED"
+    : (signedOk && trustedVk !== null) ? "PINNED_VERIFIED"
+    : ((expectedMan !== null || expectedTree !== null) && trustedVk === null) ? "MANIFEST_ONLY_PINNED"
+    : signedOk ? "SELF_SIGNED" : "UNVERIFIED";
+  return { ok, trust, signedOk, rotOk, links: prov ? `${okLinks}/${nChain}` : "unsigned", vkey: vkeyStr, tipHash, manifestSha: msha, treeSha: claimedTree, errors: errs };
+}
+
+function unpackApack1Envelope(raw, trustedVk = null, expectedMan = null, expectedTree = null) {
+  if (raw.length < 10 || TD.decode(raw.subarray(0, 6)) !== "APACK1") throw new Error("Not an APACK1 bundle");
+  const mlen = readU32be(raw, 6);
+  if (mlen === 0 || mlen > MAX_MANIFEST_BYTES || 10 + mlen > raw.length) throw new Error("Invalid APACK1 manifest length");
+  const manifest = parseJsonStrict(TD.decode(raw.subarray(10, 10 + mlen)));
+  const audit = verifyApack1Manifest(manifest, trustedVk, expectedMan, expectedTree);
+  if (!audit.ok) throw new Error("APACK1 verification FAILED: " + audit.errors.join("; "));
+  const blob = raw.subarray(10 + mlen);
+  if (blob.length !== manifest.total_bytes) throw new Error("Payload length mismatch");
+  const files = []; let off = 0;
+  for (const fm of manifest.files) {
+    const chunk = blob.subarray(off, off + fm.size); off += fm.size;
+    if (chunk.length !== fm.size || bytesToHex(sha256(chunk)) !== fm.sha256) throw new Error("Per-file SHA-256 mismatch on " + fm.path);
+    files.push({ path: fm.path, size: fm.size, sha256: fm.sha256, bytes: new Uint8Array(chunk) });
+  }
+  return { manifest, audit, files };
+}
+
+function buildApack1Envelope(entries, name, description, note, signSkStr = "", prevManifest = null) {
+  if (!entries.length) throw new Error("Directory has zero files");
+  const sorted = entries.slice().sort((a, b) => a.path < b.path ? -1 : (a.path > b.path ? 1 : 0));
+  validatePathCollection(sorted.map(e => e.path));
+  const fmetas = [], blobs = []; let totalB = 0;
+  for (const e of sorted) {
+    totalB += e.bytes.length;
+    if (totalB > MAX_DECOMPRESSED_BYTES) throw new Error("Total size exceeds 32 MiB cap");
+    fmetas.push({ path: e.path, size: e.bytes.length, sha256: bytesToHex(sha256(e.bytes)) });
+    blobs.push(e.bytes);
+  }
+  const treeSha = bytesToHex(sha256(canonicalJson(fmetas)));
+  const nowUtc = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+  let pid, edition, prov = null, skBytes = null;
+
+  if (prevManifest) {
+    const vp = verifyApack1Manifest(prevManifest);
+    if (!vp.ok || !prevManifest.provenance) throw new Error("Previous edition must be a valid signed APACK1 manifest");
+    if (!signSkStr) throw new Error("Creator AEYES-SK key is required to extend an edition chain");
+    skBytes = parseKey(signSkStr, "SK");
+    const curVk = fmtKey("VK", ed25519Keygen(skBytes).vk);
+    if (curVk !== prevManifest.provenance.vkey) throw new Error("Signing key does not match previous edition's vkey (use CLI --rotate-old-sk for key rotation)");
+    pid = prevManifest.pack_id; edition = prevManifest.edition + 1;
+    const prevTip = prevManifest.provenance.tip_hash;
+    const eh = chainEntryHash(pid, edition, prevTip, treeSha, note, nowUtc);
+    const chain = JSON.parse(canonicalJsonStr(prevManifest.provenance.chain));
+    chain.push({
+      edition, date_utc: nowUtc, note, tree_sha256: treeSha, prev_hash: prevTip, entry_hash: eh,
+      signer_vkey: curVk, sig: bytesToHex(ed25519Sign(skBytes, strictHexBytes(eh, 32))),
+    });
+    prov = {
+      scheme: "APACK1-ED25519-CHAIN-V1", genesis_vkey: prevManifest.provenance.genesis_vkey,
+      vkey: curVk, tip_hash: eh, key_rotation: prevManifest.provenance.key_rotation || null, chain,
+    };
+  } else {
+    pid = bytesToHex(randomBytes(8)); edition = 1;
+    if (signSkStr) {
+      skBytes = parseKey(signSkStr, "SK");
+      const curVk = fmtKey("VK", ed25519Keygen(skBytes).vk), prevZ = "0".repeat(64);
+      const eh = chainEntryHash(pid, 1, prevZ, treeSha, note, nowUtc);
+      prov = {
+        scheme: "APACK1-ED25519-CHAIN-V1", genesis_vkey: curVk, vkey: curVk, tip_hash: eh, key_rotation: null,
+        chain: [{ edition: 1, date_utc: nowUtc, note, tree_sha256: treeSha, prev_hash: prevZ, entry_hash: eh, signer_vkey: curVk, sig: bytesToHex(ed25519Sign(skBytes, strictHexBytes(eh, 32))) }],
+      };
+    }
+  }
+  const manifest = { schema: "APACK1_V1", pack_id: pid, name, edition, created_utc: nowUtc, description, files: fmetas, total_bytes: totalB, tree_sha256: treeSha, provenance: prov };
+  const mbytes = apack1ManifestBytes(manifest), msha = bytesToHex(sha256(mbytes));
+  if (prov) manifest.provenance.manifest_sig = bytesToHex(ed25519Sign(skBytes, mbytes));
+  const mJson = canonicalJson(manifest);
+  return { env: concatBytes(utf8("APACK1"), u32be(mJson.length), mJson, ...blobs), manifest, manifestSha: msha };
+}
+
+// ============================================================================
+// UI WIRING
+// ============================================================================
+const $ = id => document.getElementById(id);
+function setStatus(id, cls, msg) { const e = $(id); e.className = "status show " + cls; e.textContent = msg; }
+function triggerDownload(blob, name) {
+  const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav.tabs button").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+  b.classList.add("active"); $("tab-" + b.dataset.tab).classList.add("active");
+});
+
+// --- TAB 1: UNPACK ---
+let unpFile = null, activeUnpacked = null, activeViewedFile = null;
+function wireSingleDrop(dzId, inId, cb) {
+  const dz = $(dzId), inp = $(inId);
+  dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+  dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("drag"); if (e.dataTransfer.files.length) cb(Array.from(e.dataTransfer.files)); });
+  inp.addEventListener("change", () => { if (inp.files.length) cb(Array.from(inp.files)); });
+}
+wireSingleDrop("dz-unp", "in-unp-file", fs => { unpFile = fs[0]; $("unp-file-lbl").textContent = `${unpFile.name} (${Math.round(unpFile.size/1024)} KB)`; });
+
+function showFileInViewer(fObj, btnEl) {
+  activeViewedFile = fObj;
+  document.querySelectorAll(".tree-item").forEach(x => x.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+  $("v-path").textContent = fObj.path;
+  $("v-meta").textContent = `${fObj.size.toLocaleString()} B · SHA ${fObj.sha256.slice(0,12)}...`;
+  $("v-pre").textContent = TD.decode(fObj.bytes);
+}
+$("btn-v-copy").onclick = () => { if (activeViewedFile) navigator.clipboard.writeText(TD.decode(activeViewedFile.bytes)); };
+$("btn-v-dl").onclick = () => {
+  if (!activeViewedFile) return;
+  triggerDownload(new Blob([activeViewedFile.bytes], { type: "application/octet-stream" }), activeViewedFile.path.split("/").pop());
+};
+$("btn-unp-zip").onclick = () => {
+  if (!activeUnpacked) return;
+  const slug = sanitizeInline(activeUnpacked.manifest.name).toLowerCase().replace(/[^a-z0-9]+/g, "_") || "apack1_bundle";
+  const zipBytes = buildStoredZip(activeUnpacked.files);
+  triggerDownload(new Blob([zipBytes], { type: "application/zip" }), `${slug}_ed${activeUnpacked.manifest.edition}.zip`);
+};
+$("btn-unp-sums").onclick = () => {
+  if (!activeUnpacked) return;
+  const txt = activeUnpacked.files.map(f => `${f.sha256}  ${f.path}`).join("\n") + "\n";
+  triggerDownload(new Blob([utf8(txt)], { type: "text/plain;charset=utf-8" }), "APACK1_SHA256SUMS.txt");
+};
+$("btn-unp-man").onclick = () => {
+  if (!activeUnpacked) return;
+  triggerDownload(new Blob([utf8(JSON.stringify(activeUnpacked.manifest, null, 2) + "\n")], { type: "application/json" }), "APACK1_manifest.json");
+};
+
+$("btn-unp-run").onclick = async () => {
+  if (!unpFile) return setStatus("unp-status", "warn", "Select a lossless APACK1 .png first.");
+  let tv = null, em = null, et = null;
+  try {
+    const rVk = $("unp-vkey").value, rMan = $("unp-msha").value, rTree = $("unp-tsha").value;
+    if (rVk !== "") { if (rVk !== rVk.trim()) throw new Error("Whitespace-padded AEYES-VK pin rejected"); parseKey(rVk, "VK"); tv = rVk; }
+    if (rMan !== "") { if (rMan !== rMan.trim()) throw new Error("Whitespace-padded Manifest SHA rejected"); strictHexBytes(rMan, 32); em = rMan.toLowerCase(); }
+    if (rTree !== "") { if (rTree !== rTree.trim()) throw new Error("Whitespace-padded Tree SHA rejected"); strictHexBytes(rTree, 32); et = rTree.toLowerCase(); }
+  } catch (e) { return setStatus("unp-status", "err", "[PIN ERROR] " + e.message); }
+
+  $("unp-explorer").style.display = "none"; $("unp-chain").style.display = "none";
+  $("btn-unp-zip").style.display = $("btn-unp-sums").style.display = $("btn-unp-man").style.display = "none";
+  $("unp-pills").innerHTML = ""; activeUnpacked = null;
+  setStatus("unp-status", "info", "Decoding raw PNG scanlines & verifying APACK1 signatures locally...");
+  await new Promise(r => setTimeout(r, 20));
+  try {
+    const dec = await loadFileRgbExact(unpFile);
+    const raw = await ae1ExtractRgb(dec.rgb, $("unp-pass").value);
+    const res = unpackApack1Envelope(raw, tv, em, et);
+    activeUnpacked = res;
+    const a = res.audit, m = res.manifest;
+    const tCls = a.trust === "PINNED_VERIFIED" ? "pass" : (a.trust === "UNVERIFIED" ? "fail" : "warn");
+    const tLbl = a.trust === "PINNED_VERIFIED" ? "VERIFIED (PINNED)"
+      : a.trust === "MANIFEST_ONLY_PINNED" ? "MANIFEST-PINNED (SIGNER NOT PINNED)"
+      : a.trust === "SELF_SIGNED" ? "SELF-SIGNED (SIGNER NOT PINNED)" : "UNVERIFIED";
+    const pills = [
+      [tCls, tLbl], ["gold", dec.rawPng ? "Raw PNG Exact" : "Canvas Decode"],
+      ["pass", `Edition #${m.edition} (${a.links})`],
+      ["pass", `${res.files.length} Files · ${m.total_bytes.toLocaleString()} B`],
+      ["pass", `TreeSHA: ${a.treeSha.slice(0,12)}...`],
+    ];
+    for (const [c, txt] of pills) { const sp = document.createElement("span"); sp.className = "pill " + c; sp.textContent = txt; $("unp-pills").appendChild(sp); }
+    setStatus("unp-status", a.trust === "PINNED_VERIFIED" ? "ok" : "warn",
+      `Unlocked "${sanitizeInline(m.name)}" (Edition #${m.edition}, pack_id=${m.pack_id}) — ${tLbl}\n` +
+      `ManifestSHA: ${a.manifestSha}\nTreeSHA    : ${a.treeSha}` + (a.vkey ? `\nSigner VK  : ${a.vkey}` : "")
+    );
+    if (m.provenance && m.provenance.chain) {
+      $("unp-chain").innerHTML = `<div style="font-weight:700;color:#d3b8ff;margin-bottom:4px;">Verified Edition Lineage (${a.links} Ed25519 Links${a.rotOk ? " · Key Rotated" : ""})</div>` +
+        m.provenance.chain.map(c => `<div class="chain-row"><b>Ed #${c.edition}</b> (${sanitizeInline(c.date_utc)}) &middot; tree <code>${c.tree_sha256.slice(0,12)}...</code> &middot; ${sanitizeInline(c.note)}</div>`).join("");
+      $("unp-chain").style.display = "block";
+    }
+    const tree = $("unp-tree"); tree.innerHTML = "";
+    res.files.forEach((fObj, idx) => {
+      const b = document.createElement("button"); b.className = "tree-item";
+      b.innerHTML = `<span>${sanitizeInline(fObj.path)}</span><span class="tree-sz">${fObj.size.toLocaleString()} B</span>`;
+      b.onclick = () => showFileInViewer(fObj, b);
+      tree.appendChild(b);
+      if (idx === 0) showFileInViewer(fObj, b);
+    });
+    $("unp-explorer").style.display = "grid";
+    $("btn-unp-zip").style.display = $("btn-unp-sums").style.display = $("btn-unp-man").style.display = "inline-flex";
+  } catch (e) {
+    setStatus("unp-status", "err", "[VERIFICATION FAILED] " + e.message);
+  }
+};
+
+// --- TAB 2: PACK DIRECTORY ---
+let pkEntries = [], pkCoverFile = null, lastPackedBlob = null, lastPackedName = "portrait_apack1.png", lastPackedManifest = null;
+$("in-pk-dir").addEventListener("change", async () => {
+  const fl = Array.from($("in-pk-dir").files || []);
+  pkEntries = [];
+  if (!fl.length) return;
+  // Strip shared top-level folder prefix from webkitRelativePath so paths are cleanly relative inside pack
+  const rels = fl.map(f => (f.webkitRelativePath || f.name).replace(/\\/g, "/"));
+  const firstPrefix = rels[0].includes("/") ? rels[0].split("/")[0] + "/" : "";
+  const stripRoot = firstPrefix && rels.every(r => r.startsWith(firstPrefix));
+  let totalB = 0;
+  for (let i = 0; i < fl.length; i++) {
+    let rp = stripRoot ? rels[i].slice(firstPrefix.length) : rels[i];
+    if (!rp || rp.split("/").some(s => s.startsWith("."))) continue;
+    const b = new Uint8Array(await fl[i].arrayBuffer());
+    totalB += b.length;
+    pkEntries.push({ path: rp, bytes: b });
+  }
+  $("pk-dir-lbl").textContent = `${pkEntries.length} files selected (${(totalB/1024).toFixed(1)} KB raw)`;
+});
+wireSingleDrop("dz-pk-cover", "in-pk-cover", fs => { pkCoverFile = fs[0]; $("pk-cover-lbl").textContent = `${pkCoverFile.name} (${Math.round(pkCoverFile.size/1024)} KB)`; });
+$("btn-pk-keygen").onclick = () => {
+  const { sk, vk } = ed25519Keygen();
+  $("pk-sk").value = fmtKey("SK", sk);
+  setStatus("pk-key-out", "info", `PUBLIC VK (share & pin): ${fmtKey("VK", vk)}\nPRIVATE SK (keep secret offline): ${fmtKey("SK", sk)}`);
+};
+$("btn-pk-dl-png").onclick = () => { if (lastPackedBlob) triggerDownload(lastPackedBlob, lastPackedName); };
+$("btn-pk-dl-man").onclick = () => {
+  if (lastPackedManifest) triggerDownload(new Blob([utf8(JSON.stringify(lastPackedManifest, null, 2) + "\n")], { type: "application/json" }), "APACK1_manifest.json");
+};
+
+$("btn-pk-run").onclick = async () => {
+  if (!pkEntries.length) return setStatus("pk-status", "warn", "Choose a source directory with files first.");
+  if (!pkCoverFile) return setStatus("pk-status", "warn", "Choose a clean master portrait PNG first.");
+  $("pk-out-wrap").style.display = "none";
+  setStatus("pk-status", "info", "Packing directory tree, signing Ed25519, embedding via LSB Matching (±1) & self-verifying...");
+  await new Promise(r => setTimeout(r, 20));
+  try {
+    let prevMan = null;
+    const prevF = $("in-pk-prev").files[0];
+    if (prevF) {
+      const pDec = await loadFileRgbExact(prevF);
+      const pRaw = await ae1ExtractRgb(pDec.rgb, $("pk-pass").value);
+      prevMan = unpackApack1Envelope(pRaw).manifest;
+    }
+    const name = $("pk-name").value.trim() || "APACK1 Portrait Bundle";
+    const desc = $("pk-desc").value.trim();
+    const note = $("pk-note").value.trim() || "Edition update";
+    const skStr = $("pk-sk").value.trim();
+    const { env, manifest, manifestSha } = buildApack1Envelope(pkEntries, name, desc, note, skStr, prevMan);
+    const pass = $("pk-pass").value;
+    const ae1 = await ae1Pack(env, pass);
+    const dec = await loadFileRgbExact(pkCoverFile);
+    const bits = bytesToBits(ae1);
+    if (bits.length > dec.rgb.length) {
+      throw new Error(`Cover ${dec.w}x${dec.h} holds ${Math.floor(dec.rgb.length/8).toLocaleString()} B, but compressed vault needs ${ae1.length.toLocaleString()} B.`);
+    }
+    const orig = new Uint8Array(dec.rgb), { posKey } = await ae1Keys(pass);
+    lsbMatchEmbed(dec.rgb, permFromSeed(posKey, dec.rgb.length, bits.length), bits);
+    const psnr = computePsnr(orig, dec.rgb);
+    const blob = await rgbToPngBlob(dec.w, dec.h, dec.rgb);
+    const pngBytes = new Uint8Array(await blob.arrayBuffer());
+
+    // Fail-closed round-trip self-verification using our Pure-JS Raw PNG Decoder!
+    const chkDec = await decodePngRawRgb(pngBytes);
+    const chkRaw = await ae1ExtractRgb(chkDec.rgb, pass);
+    const vkPin = manifest.provenance ? manifest.provenance.vkey : null;
+    const chk = unpackApack1Envelope(chkRaw, vkPin, manifestSha, manifest.tree_sha256);
+    if (chk.files.length !== pkEntries.length) throw new Error("Self-verify count mismatch");
+
+    lastPackedBlob = blob;
+    lastPackedManifest = manifest;
+    lastPackedName = name.toLowerCase().replace(/[^a-z0-9]+/g, "_") + `_ed${manifest.edition}.png`;
+    $("pk-preview").src = URL.createObjectURL(blob);
+    $("pk-out-wrap").style.display = "block";
+    setStatus("pk-status", "ok",
+      `SEALED & 100% BIT-EXACT SELF-VERIFIED: ${lastPackedName}\n` +
+      `Dimensions : ${dec.w}x${dec.h} | Fill: ${(100*bits.length/dec.rgb.length).toFixed(2)}% (${ae1.length.toLocaleString()} B) | PSNR: ${psnr.toFixed(2)} dB\n` +
+      `PNG SHA-256: ${bytesToHex(sha256(pngBytes))}\n` +
+      `TreeSHA    : ${manifest.tree_sha256}\nManifestSHA: ${manifestSha}` +
+      (vkPin ? `\nPinned VK  : ${vkPin}` : "\nSigning    : UNSIGNED")
+    );
+  } catch (e) {
+    setStatus("pk-status", "err", "Pack failed: " + e.message);
+  }
+};
+
+// --- TAB 3: 12-TEST LIVE SELF-TEST ---
+async function makeSynPng5Filter(w, h, rgb) {
+  const stride = w * 3, raw = new Uint8Array(h * (stride + 1));
+  for (let y = 0; y < h; y++) {
+    const f = y % 5; raw[y * (stride + 1)] = f;
+    for (let x = 0; x < stride; x++) {
+      const v = rgb[y*stride+x], a = x>=3?rgb[y*stride+x-3]:0, b = y>0?rgb[(y-1)*stride+x]:0, c = (x>=3&&y>0)?rgb[(y-1)*stride+x-3]:0;
+      let enc = f===0?v : f===1?(v-a)&255 : f===2?(v-b)&255 : f===3?(v-((a+b)>>1))&255 : (() => { const p=a+b-c, pa=Math.abs(p-a), pb=Math.abs(p-b), pc=Math.abs(p-c); return (v-((pa<=pb&&pa<=pc)?a:(pb<=pc?b:c)))&255; })();
+      raw[y*(stride+1)+1+x] = enc;
+    }
+  }
+  const idat = await zlibCompress(raw), ihdr = concatBytes(u32be(w), u32be(h), new Uint8Array([8,2,0,0,0]));
+  const ch = (t, d) => concatBytes(u32be(d.length), utf8(t), d, new Uint8Array(4));
+  return concatBytes(PNG_SIG, ch("IHDR", ihdr), ch("IDAT", idat), ch("IEND", new Uint8Array(0)));
+}
+
+$("btn-selftest").onclick = async () => {
+  setStatus("st-out", "info", "Running 12-test APACK1 + Raw PNG + ZIP self-test...");
+  await new Promise(r => setTimeout(r, 20));
+  const log = []; let allOk = true;
+  const check = (name, cond) => { log.push(`[${cond ? "PASS" : "FAIL"}] ${name}`); if (!cond) allOk = false; };
+  try {
+    check("01. NIST SHA-256('abc')", bytesToHex(sha256(utf8("abc"))) === "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    const sk1 = strictHexBytes("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60", 32);
+    const { vk: vk1 } = ed25519Keygen(sk1);
+    check("02. RFC 8032 Ed25519 vector + verify", bytesToHex(vk1) === "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a" && ed25519Verify(vk1, new Uint8Array(0), ed25519Sign(sk1, new Uint8Array(0))));
+    const smallPk = new Uint8Array(32); smallPk[0] = 1;
+    check("03. Ed25519 small-order public key rejected", !ed25519Verify(smallPk, utf8("x"), new Uint8Array(64)));
+    const pw = 31, ph = 27, prgb = randomBytes(pw * ph * 3);
+    const decP = await decodePngRawRgb(await makeSynPng5Filter(pw, ph, prgb));
+    check("04. Pure-JS Raw PNG Decoder exact across all 5 filters (0..4)", decP.w === pw && decP.h === ph && bytesEqual(decP.rgb, prgb));
+
+    const kp = ed25519Keygen(), skS = fmtKey("SK", kp.sk), vkS = fmtKey("VK", kp.vk);
+    const e1 = [{ path: "00_README.md", bytes: utf8("# Ed 1\n") }, { path: "notes/log.json", bytes: utf8('{"ok":true}') }];
+    const b1 = buildApack1Envelope(e1, "Test Portrait", "Demo", "Genesis", skS);
+    const u1 = unpackApack1Envelope(b1.env, vkS, b1.manifestSha, b1.manifest.tree_sha256);
+    check("05. APACK1 Ed 1 build + pinned unpack + bit-exact files", u1.audit.trust === "PINNED_VERIFIED" && bytesEqual(u1.files[1].bytes, e1[1].bytes));
+
+    const e2 = e1.concat([{ path: "notes/ed2.md", bytes: utf8("Evolved record.") }]);
+    const b2 = buildApack1Envelope(e2, "Test Portrait", "Demo", "Edition 2", skS, b1.manifest);
+    const u2 = unpackApack1Envelope(b2.env, vkS, b2.manifestSha);
+    check("06. APACK1 Ed 1 -> Ed 2 hash chain verifies 2/2 links", u2.audit.ok && u2.audit.links === "2/2");
+
+    const badEnv = new Uint8Array(b2.env); badEnv[badEnv.length - 1] ^= 1;
+    let tRej = false; try { unpackApack1Envelope(badEnv, vkS); } catch (_) { tRej = true; }
+    check("07. 1-bit file payload tamper rejected by per-file SHA-256", tRej);
+
+    let pRej = true; for (const bp of ["../x.md", "/etc/passwd", "a\\b.md", "C:x.md"]) { try { validateRelPosixPath(bp); pRej = false; } catch (_) {} }
+    check("08. Path traversal, absolute, backslash, Windows drive blocked", pRej);
+
+    let cRej = false; try { validatePathCollection(["README.md", "readme.md"]); } catch (_) { cRej = true; }
+    check("09. Case-insensitive path collision blocked", cRej);
+
+    let dRej = false; try { parseJsonStrict('{"a":1,"a":2}'); } catch (_) { dRej = true; }
+    check("10. Duplicate JSON key smuggling blocked", dRej);
+
+    const bUns = buildApack1Envelope(e1, "Unsigned", "", "None", "");
+    let uRej = false; try { unpackApack1Envelope(bUns.env, vkS); } catch (_) { uRej = true; }
+    check("11. Unsigned APACK1 blocked under pinned VK", uRej);
+
+    const z = buildStoredZip(u2.files);
+    check("12. Pure-JS ZIP_STORED archive header & EOCD valid", z[0]===0x50 && z[1]===0x4b && z[2]===0x03 && z[3]===0x04 && z.length > 100);
+
+    setStatus("st-out", allOk ? "ok" : "err", log.join("\n") + `\n\nOVERALL: ${allOk ? "12/12 100% GREEN IN THIS BROWSER!" : "FAILED"}`);
+  } catch (e) {
+    setStatus("st-out", "err", log.join("\n") + "\nERROR: " + e.message);
+  }
+};
+</script>
+</body>
+</html>

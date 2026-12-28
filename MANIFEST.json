@@ -1,0 +1,121 @@
+{
+  "repository": "https://github.com/THiiiRD-v1/ei-eyes-ex",
+  "pages_url": "https://thiiird-v1.github.io/ei-eyes-ex/",
+  "version": "v4.5.0",
+  "generated_utc": "2026-12-28T19:29:19Z",
+  "security_gates": {
+    "ast_zero_asserts": "PASS",
+    "test_apack1_security": "24/24 PASS (python3 -O)",
+    "test_v44_security": "27/27 PASS (python3 -O)",
+    "sandbox_ed2_pinned_verify": "VERIFIED (PINNED)"
+  },
+  "total_files": 21,
+  "total_bytes": 1819412,
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 135,
+      "sha256": "52a80e9bb0bf31317ad779dd24a211a98a9e22481b79bd79284c650f4041b3c0"
+    },
+    {
+      "path": "CITATION.cff",
+      "bytes": 971,
+      "sha256": "68c6dfaae203ce39c5fc6a8a2753fd3744850cd08480f159eab4250ba5c787f7"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1086,
+      "sha256": "6c2f6e92b5161034cfb329b3cc12b5e6a16236381f7575ac5f69f299d2f73287"
+    },
+    {
+      "path": "README.md",
+      "bytes": 13807,
+      "sha256": "00341ea3273bde48ca23f4313321379c06de923d8df4abc2225604e021f85590"
+    },
+    {
+      "path": "aeyes/aeyes_apack1.py",
+      "bytes": 59903,
+      "sha256": "eeb79372928de8b977530d3bda677f4b7d0d3c3ee1773e54e200a54bc5d0b2f8"
+    },
+    {
+      "path": "aeyes/aeyes_ghost.py",
+      "bytes": 9982,
+      "sha256": "1c0ce6d7fe68fd248df18fd63b9d6cd31164c614d660b483cfb4011b60948315"
+    },
+    {
+      "path": "aeyes/aeyes_library.py",
+      "bytes": 23504,
+      "sha256": "120d5dc483f8978c00c88fb6731e8fe2e946da03e8508d40f31ea56e78f7f933"
+    },
+    {
+      "path": "aeyes/aeyes_provenance.py",
+      "bytes": 56636,
+      "sha256": "171f494e34ccf3586ebd6fa16b8d8e02d8b52ed696b7d7a0470fbf7dd7a9bfb6"
+    },
+    {
+      "path": "aeyes/unlock_card_v44.py",
+      "bytes": 53780,
+      "sha256": "902c2ac68ae2d1cbf5a4058ab50bfdf25cb602eb89be459295abfd53dbda71ff"
+    },
+    {
+      "path": "assets/ei_eyes_ex_architecture.png",
+      "bytes": 111418,
+      "sha256": "c5634adde984c886335b469279c87b6ec7913a520a8c93782201da41cadd63c9"
+    },
+    {
+      "path": "assets/ei_eyes_ex_hero.png",
+      "bytes": 221345,
+      "sha256": "a2a70903f21530333d6d49fcc00f05d065bda9d2c6ecf934ad8474aee4d3fa1a"
+    },
+    {
+      "path": "docs/AEYES_SPEC.md",
+      "bytes": 8632,
+      "sha256": "f394d6d57d94db0a73fe686211f438fab740d6cedd808c065368d1ca24c0adbd"
+    },
+    {
+      "path": "docs/APACK1_Studio_Technical_Manual.html",
+      "bytes": 44701,
+      "sha256": "da404ac440b07efb5127a05834cd1a7fea4c5644a2d38b06f62b33061f9142df"
+    },
+    {
+      "path": "docs/APACK1_Studio_Technical_Manual.pdf",
+      "bytes": 137975,
+      "sha256": "e9a2e56a2656984636363991938ed02419644369a6e326d98b6a2f2a471868fd"
+    },
+    {
+      "path": "examples/SANDBOX_VERIFY.txt",
+      "bytes": 1552,
+      "sha256": "9238eda17f9be40aff48461d5c8a6219a499e71f3b50e469c522a42d7c623d40"
+    },
+    {
+      "path": "examples/apack1_sandbox_ed1.png",
+      "bytes": 475375,
+      "sha256": "7e096ca503fbeac1f1623ca45a60c3760cfded94e90512a98a50aa30cc93f262"
+    },
+    {
+      "path": "examples/apack1_sandbox_ed2.png",
+      "bytes": 475521,
+      "sha256": "cfa2ba153f7d62efb87a13744f110817cc756595db6c418ca7af58af6508f0cd"
+    },
+    {
+      "path": "index.html",
+      "bytes": 74634,
+      "sha256": "ff45589673c6568ce9d294eb9311403fa9087a6c75d0b55440d2115ee3187b2f"
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 29,
+      "sha256": "ec19a4efa2268c554e5cd749db7fc07d8213c85f38082d81b106c5d8c35b8c82"
+    },
+    {
+      "path": "tests/test_apack1_security.py",
+      "bytes": 21133,
+      "sha256": "59e34933131eac3618ea687760f74a1a014ffe4333aaf31ae1b3a1fa1bf6b0ca"
+    },
+    {
+      "path": "tests/test_v44_security.py",
+      "bytes": 27293,
+      "sha256": "0aea7a4085458eaa4fbec84ffb4fc42bc5b9b6b84daa1c2662946ffa953ee2c1"
+    }
+  ]
+}
