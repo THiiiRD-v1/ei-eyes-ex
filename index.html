@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#080b14" />
-<title>/eɪ/eyes/∃! v4.5 — APACK1 Offline Multi-File Studio</title>
+<title>/eɪ/eyes/∃! v4.5.1 — APACK1 Offline Multi-File Studio</title>
 <style>
 :root {
   --bg:#080b14; --panel:#101626; --panel2:#161f36; --border:#263354;
@@ -159,12 +159,12 @@ nav.tabs button.active {
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>/eɪ/eyes/∃! v4.5 &mdash; APACK1 Offline Studio</h1>
+      <h1>/eɪ/eyes/∃! v4.5.1 &mdash; APACK1 Offline Studio</h1>
       <div class="sub">Multi-File Directory Trees &amp; Hash-Chained Continuity Portraits Inside Lossless PNGs</div>
     </div>
     <div class="badges">
       <span class="badge ok">100% Offline &middot; Zero Servers</span>
-      <span class="badge gold">Pure-JS Raw PNG Decoder</span>
+      <span class="badge gold">Pure-JS Raw PNG Read &amp; Write</span>
       <span class="badge purp">RFC 8032 Ed25519 + LSB &plusmn;1</span>
     </div>
   </header>
@@ -210,6 +210,7 @@ nav.tabs button.active {
 
       <div class="btn-row">
         <button class="btn" id="btn-unp-run">Unlock &amp; Verify Locally</button>
+        <button class="btn teal" id="btn-unp-demo" type="button">Try 1-Tap Sandbox Demo (Ed #2)</button>
         <button class="btn teal" id="btn-unp-zip" style="display:none;">Download All Files (.zip)</button>
         <button class="btn secondary small" id="btn-unp-sums" style="display:none;">Download SHA256SUMS.txt</button>
         <button class="btn secondary small" id="btn-unp-man" style="display:none;">Export Manifest JSON</button>
@@ -293,9 +294,9 @@ nav.tabs button.active {
   <!-- ==================== TAB 3: SELF-TEST & WIRE SPEC ==================== -->
   <section id="tab-audit" class="tab-pane">
     <div class="card">
-      <h2>12-Test Live Cryptographic &amp; APACK1 Self-Test</h2>
+      <h2>14-Test Live Cryptographic &amp; APACK1 Self-Test</h2>
       <p class="desc">Runs entirely inside your browser with zero network access: verifies NIST SHA-256/512, RFC 8032 Ed25519 + small-order rejection, Pure-JS Raw PNG 5-filter decode, LSB Matching (&plusmn;1), APACK1 Edition 1 &rarr; Edition 2 hash chaining, path-traversal blocking, tamper fail-closed, and pure-JS ZIP_STORED export.</p>
-      <button class="btn" id="btn-selftest">Run 12-Test APACK1 + Raw PNG Self-Test</button>
+      <button class="btn" id="btn-selftest">Run 14-Test APACK1 + Raw PNG Self-Test</button>
       <div class="status" id="st-out"></div>
     </div>
 
@@ -365,13 +366,24 @@ function randomBytes(n) {
 function sanitizeInline(s) {
   return String(s == null ? "" : s).replace(/[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069\u200E\u200F\u061C]/g, " ").replace(/\s+/g, " ").trim();
 }
+function compareCodePoints(a, b) {
+  const ia = a[Symbol.iterator](), ib = b[Symbol.iterator]();
+  while (true) {
+    const na = ia.next(), nb = ib.next();
+    if (na.done && nb.done) return 0;
+    if (na.done) return -1;
+    if (nb.done) return 1;
+    const ca = na.value.codePointAt(0), cb = nb.value.codePointAt(0);
+    if (ca !== cb) return ca - cb;
+  }
+}
 function canonicalJsonStr(obj, depth = 0) {
   if (depth > MAX_JSON_DEPTH) throw new Error("JSON nesting depth exceeded");
   if (obj === null || obj === undefined) return "null";
   if (typeof obj === "number") { if (!Number.isFinite(obj)) throw new Error("Non-finite number rejected"); return JSON.stringify(obj); }
   if (typeof obj !== "object") return JSON.stringify(obj);
   if (Array.isArray(obj)) return "[" + obj.map(x => canonicalJsonStr(x, depth + 1)).join(",") + "]";
-  const keys = Object.keys(obj).sort();
+  const keys = Object.keys(obj).sort(compareCodePoints);
   return "{" + keys.map(k => JSON.stringify(k) + ":" + canonicalJsonStr(obj[k], depth + 1)).join(",") + "}";
 }
 function canonicalJson(obj) { return utf8(canonicalJsonStr(obj)); }
@@ -680,12 +692,29 @@ async function loadFileRgbExact(file) {
   for (let i = 0, j = 0; i < rgba.length; i += 4, j += 3) { rgb[j]=rgba[i]; rgb[j+1]=rgba[i+1]; rgb[j+2]=rgba[i+2]; }
   return { w, h, rgb, rawPng: false };
 }
-function rgbToPngBlob(w, h, rgb) {
-  const c = document.createElement("canvas"); c.width = w; c.height = h;
-  const ctx = c.getContext("2d"), id = ctx.createImageData(w, h), d = id.data;
-  for (let i = 0, j = 0; j < rgb.length; i += 4, j += 3) { d[i]=rgb[j]; d[i+1]=rgb[j+1]; d[i+2]=rgb[j+2]; d[i+3]=255; }
-  ctx.putImageData(id, 0, 0);
-  return new Promise(res => c.toBlob(b => res(b), "image/png"));
+// Pure-JS Raw PNG Encoder (8-bit Truecolor color_type=2, Filter-0, RFC 2083 CRC-32)
+// Bypasses <canvas> export completely so Safari/macOS Display-P3 never shifts LSBs!
+function pngChunk(typeStr, data) {
+  const typeB = utf8(typeStr);
+  const body = concatBytes(typeB, data);
+  return concatBytes(u32be(data.length), body, u32be(crc32(body)));
+}
+async function encodePngRawRgb(w, h, rgb) {
+  const stride = w * 3;
+  if (w <= 0 || h <= 0 || rgb.length !== h * stride) throw new Error("Invalid RGB dimensions for PNG encode");
+  const raw = new Uint8Array(h * (stride + 1));
+  for (let y = 0; y < h; y++) {
+    const dst = y * (stride + 1);
+    raw[dst] = 0; // Filter 0 (None)
+    raw.set(rgb.subarray(y * stride, (y + 1) * stride), dst + 1);
+  }
+  const idat = await zlibCompress(raw);
+  const ihdr = concatBytes(u32be(w), u32be(h), new Uint8Array([8, 2, 0, 0, 0]));
+  return concatBytes(PNG_SIG, pngChunk("IHDR", ihdr), pngChunk("IDAT", idat), pngChunk("IEND", new Uint8Array(0)));
+}
+async function rgbToPngBlob(w, h, rgb) {
+  const pngBytes = await encodePngRawRgb(w, h, rgb);
+  return new Blob([pngBytes], { type: "image/png" });
 }
 function computePsnr(orig, mod) {
   let sse = 0; for (let i = 0; i < orig.length; i++) { const d = orig[i] - mod[i]; sse += d * d; }
@@ -803,11 +832,13 @@ function validateRelPosixPath(p) {
   return p;
 }
 function validatePathCollection(paths) {
-  const exact = new Set(), lower = new Set(), dirs = new Set(), filesL = new Set();
+  const exact = new Set(), nfcSet = new Set(), lower = new Set(), dirs = new Set(), filesL = new Set();
   for (const p of paths) {
     validateRelPosixPath(p);
     if (exact.has(p)) throw new Error("Duplicate path: " + p); exact.add(p);
-    const pl = p.toLowerCase();
+    const pNfc = p.normalize("NFC");
+    if (nfcSet.has(pNfc)) throw new Error("Unicode NFC-equivalent path collision: " + p); nfcSet.add(pNfc);
+    const pl = pNfc.toLowerCase();
     if (lower.has(pl)) throw new Error("Case-insensitive path collision: " + p); lower.add(pl);
     filesL.add(pl);
     const segs = pl.split("/");
@@ -846,7 +877,7 @@ function verifyApack1Manifest(m, trustedVk = null, expectedMan = null, expectedT
   }
   if (paths.length) {
     try { validatePathCollection(paths); } catch (e) { errs.push(e.message); }
-    const sorted = paths.slice().sort();
+    const sorted = paths.slice().sort(compareCodePoints);
     for (let i = 0; i < paths.length; i++) if (paths[i] !== sorted[i]) { errs.push("File list not canonically sorted"); break; }
   }
   if (m.total_bytes !== sumBytes || sumBytes > MAX_DECOMPRESSED_BYTES) errs.push("total_bytes mismatch");
@@ -956,7 +987,8 @@ function unpackApack1Envelope(raw, trustedVk = null, expectedMan = null, expecte
 
 function buildApack1Envelope(entries, name, description, note, signSkStr = "", prevManifest = null) {
   if (!entries.length) throw new Error("Directory has zero files");
-  const sorted = entries.slice().sort((a, b) => a.path < b.path ? -1 : (a.path > b.path ? 1 : 0));
+  validatePathCollection(entries.map(e => e.path));
+  const sorted = entries.map(e => ({ path: e.path.normalize("NFC"), bytes: e.bytes })).sort((a, b) => compareCodePoints(a.path, b.path));
   validatePathCollection(sorted.map(e => e.path));
   const fmetas = [], blobs = []; let totalB = 0;
   for (const e of sorted) {
@@ -1062,7 +1094,7 @@ $("btn-unp-man").onclick = () => {
   triggerDownload(new Blob([utf8(JSON.stringify(activeUnpacked.manifest, null, 2) + "\n")], { type: "application/json" }), "APACK1_manifest.json");
 };
 
-$("btn-unp-run").onclick = async () => {
+async function runUnpack() {
   if (!unpFile) return setStatus("unp-status", "warn", "Select a lossless APACK1 .png first.");
   let tv = null, em = null, et = null;
   try {
@@ -1116,7 +1148,49 @@ $("btn-unp-run").onclick = async () => {
   } catch (e) {
     setStatus("unp-status", "err", "[VERIFICATION FAILED] " + e.message);
   }
-};
+}
+$("btn-unp-run").onclick = runUnpack;
+
+// --- 1-TAP LIVE SANDBOX DEMO (EDITION #2) ---
+const SANDBOX_ED2_URL = "./examples/apack1_sandbox_ed2.png";
+const SANDBOX_ED2_NAME = "apack1_sandbox_ed2.png";
+const SANDBOX_ED2_VK = "AEYES-VK-dbf119a9ff4ac03f0db4b8db5d3ecb997af83d546987b7c4e843abe24e1d86e6";
+const SANDBOX_ED2_MSHA = "c039c26ed550b63d540b014449c765a0523ccbecbe5f2d159d1a113d98d53df6";
+const SANDBOX_ED2_TSHA = "69208476422c3e4560bd3d6563e7172d67295797164081a154f12f6a7851f2c7";
+let sandboxDemoBusy = false;
+async function loadSandboxEd2Demo() {
+  if (sandboxDemoBusy) return;
+  sandboxDemoBusy = true;
+  const btn = $("btn-unp-demo");
+  if (btn) btn.disabled = true;
+  try {
+    $("unp-pass").value = "";
+    $("unp-vkey").value = SANDBOX_ED2_VK;
+    $("unp-msha").value = SANDBOX_ED2_MSHA;
+    $("unp-tsha").value = SANDBOX_ED2_TSHA;
+    setStatus("unp-status", "info", "Fetching lossless Sandbox Edition #2 portrait (~475 KB)...");
+    const resp = await fetch(SANDBOX_ED2_URL, { cache: "default" });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status} while fetching ${SANDBOX_ED2_URL}`);
+    const blob = await resp.blob();
+    if (blob.size < 1024) throw new Error("Sandbox PNG response was unexpectedly empty");
+    let demoFile;
+    try { demoFile = new File([blob], SANDBOX_ED2_NAME, { type: "image/png" }); }
+    catch (_) { blob.name = SANDBOX_ED2_NAME; demoFile = blob; }
+    unpFile = demoFile;
+    $("unp-file-lbl").textContent = `${demoFile.name} (${Math.round(demoFile.size / 1024)} KB — Live Sandbox Ed #2)`;
+    await runUnpack();
+  } catch (e) {
+    const isFileProto = (location.protocol === "file:");
+    const hint = isFileProto
+      ? "Local file:// copies block relative fetch() by browser security policy. Open https://thiiird-v1.github.io/ei-eyes-ex/ or drop examples/apack1_sandbox_ed2.png manually above."
+      : "Ensure examples/apack1_sandbox_ed2.png is present alongside index.html.";
+    setStatus("unp-status", "err", `Could not load Sandbox Ed #2 (${e.message}).\n${hint}`);
+  } finally {
+    sandboxDemoBusy = false;
+    if (btn) btn.disabled = false;
+  }
+}
+$("btn-unp-demo").onclick = loadSandboxEd2Demo;
 
 // --- TAB 2: PACK DIRECTORY ---
 let pkEntries = [], pkCoverFile = null, lastPackedBlob = null, lastPackedName = "portrait_apack1.png", lastPackedManifest = null;
@@ -1130,7 +1204,7 @@ $("in-pk-dir").addEventListener("change", async () => {
   const stripRoot = firstPrefix && rels.every(r => r.startsWith(firstPrefix));
   let totalB = 0;
   for (let i = 0; i < fl.length; i++) {
-    let rp = stripRoot ? rels[i].slice(firstPrefix.length) : rels[i];
+    let rp = (stripRoot ? rels[i].slice(firstPrefix.length) : rels[i]).normalize("NFC");
     if (!rp || rp.split("/").some(s => s.startsWith("."))) continue;
     const b = new Uint8Array(await fl[i].arrayBuffer());
     totalB += b.length;
@@ -1222,7 +1296,7 @@ async function makeSynPng5Filter(w, h, rgb) {
 }
 
 $("btn-selftest").onclick = async () => {
-  setStatus("st-out", "info", "Running 12-test APACK1 + Raw PNG + ZIP self-test...");
+  setStatus("st-out", "info", "Running 14-test APACK1 + Raw PNG Read/Write + Unicode/NFC self-test...");
   await new Promise(r => setTimeout(r, 20));
   const log = []; let allOk = true;
   const check = (name, cond) => { log.push(`[${cond ? "PASS" : "FAIL"}] ${name}`); if (!cond) allOk = false; };
@@ -1268,7 +1342,18 @@ $("btn-selftest").onclick = async () => {
     const z = buildStoredZip(u2.files);
     check("12. Pure-JS ZIP_STORED archive header & EOCD valid", z[0]===0x50 && z[1]===0x4b && z[2]===0x03 && z[3]===0x04 && z.length > 100);
 
-    setStatus("st-out", allOk ? "ok" : "err", log.join("\n") + `\n\nOVERALL: ${allOk ? "12/12 100% GREEN IN THIS BROWSER!" : "FAILED"}`);
+    const encPng = await encodePngRawRgb(pw, ph, prgb);
+    const encIendCrc = readU32be(encPng, encPng.length - 4);
+    const decEnc = await decodePngRawRgb(encPng);
+    check("13. Pure-JS Raw PNG Encoder (color_type=2, Filter-0, CRC-32) bit-exact", encIendCrc === 0xae426082 && decEnc.w === pw && decEnc.h === ph && bytesEqual(decEnc.rgb, prgb));
+
+    const cpOk = compareCodePoints("\uE000", "😀") < 0;
+    const nfdP = "notes/" + "café.md".normalize("NFD"), nfcP = "notes/" + "café.md".normalize("NFC");
+    const bNfd = buildApack1Envelope([{ path: nfdP, bytes: utf8("nfc") }], "NFC", "", "Ed1", skS);
+    let nfcColRej = false; try { validatePathCollection([nfcP, nfdP]); } catch (_) { nfcColRej = true; }
+    check("14. Unicode code-point sort (U+E000 < U+1F600) & NFC normalization/collision block", cpOk && bNfd.manifest.files[0].path === nfcP && nfcColRej);
+
+    setStatus("st-out", allOk ? "ok" : "err", log.join("\n") + `\n\nOVERALL: ${allOk ? "14/14 100% GREEN IN THIS BROWSER!" : "FAILED"}`);
   } catch (e) {
     setStatus("st-out", "err", log.join("\n") + "\nERROR: " + e.message);
   }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-/eɪ/eyes/∃! v4.5 — APACK1 Security & Integrity Regression Suite (24 Tests · python3 -O Safe)
+/eɪ/eyes/∃! v4.5 — APACK1 Security & Integrity Regression Suite (26 Tests · python3 -O Safe)
 ============================================================================================
 Zero `assert` statements (100% immune to `python3 -O`).
 Tests `aeyes_apack1.py` across legitimate multi-file workflows, evolving hash-chained
@@ -396,7 +396,57 @@ def run_all() -> None:
             f"rc={(r_kg.returncode, r_cap.returncode, r_pk.returncode, r_ins.returncode, r_unp.returncode, r_emp.returncode)} exact={cli_exact}",
         )
 
-    print("\n=== ALL 24/24 APACK1 v4.5 SECURITY & INTEGRITY TESTS PASSED (python3 -O SAFE) ===", flush=True)
+        # 25. Unicode NFC normalization on pack (macOS NFD vs Linux/Windows NFC hash parity)
+        import unicodedata
+        nfd_path = "notes/" + unicodedata.normalize("NFD", "café.md")
+        nfc_path = "notes/" + unicodedata.normalize("NFC", "café.md")
+        fixed_ts = "2026-12-28T00:00:00Z"
+        fixed_pid = "0123456789abcdef"
+        _, man_nfd, msha_nfd = ap.build_apack1_envelope(
+            [(nfd_path, b"unicode parity test\n")],
+            name="Unicode NFC Parity",
+            sign_sk_str=sk1_s,
+            pack_id=fixed_pid,
+            created_utc=fixed_ts,
+        )
+        _, man_nfc, msha_nfc = ap.build_apack1_envelope(
+            [(nfc_path, b"unicode parity test\n")],
+            name="Unicode NFC Parity",
+            sign_sk_str=sk1_s,
+            pack_id=fixed_pid,
+            created_utc=fixed_ts,
+        )
+        _check(
+            "25. Unicode NFC path normalization on pack (NFD -> NFC identical tree & manifest SHA)",
+            man_nfd["files"][0]["path"] == nfc_path
+            and man_nfd["tree_sha256"] == man_nfc["tree_sha256"]
+            and msha_nfd == msha_nfc,
+            f"path={man_nfd['files'][0]['path']!r}, msha_eq={msha_nfd == msha_nfc}",
+        )
+
+        # 26. Unicode NFC-equivalent path collision blocked on pack & manifest verification
+        nfc_col_pack = False
+        try:
+            ap.build_apack1_envelope([(nfc_path, b"one"), (nfd_path, b"two")], name="Collision")
+        except ValueError:
+            nfc_col_pack = True
+        man_col = json.loads(json.dumps(man_nfc))
+        man_col["files"].append({
+            "path": nfd_path,
+            "size": len(b"two"),
+            "sha256": hashlib.sha256(b"two").hexdigest(),
+        })
+        man_col["files"].sort(key=lambda x: x["path"])
+        man_col["total_bytes"] = sum(f["size"] for f in man_col["files"])
+        man_col["tree_sha256"] = ap.compute_tree_sha256(man_col["files"])
+        v26 = ap.verify_apack1_manifest(man_col)
+        _check(
+            "26. Unicode NFC-equivalent path collision (NFC vs NFD) BLOCKED on pack & unpack",
+            nfc_col_pack and (not v26["ok"]) and any("NFC" in e for e in v26["errors"]),
+            f"pack_blocked={nfc_col_pack}, verify_errs={v26['errors']}",
+        )
+
+    print("\n=== ALL 26/26 APACK1 v4.5.1 SECURITY & INTEGRITY TESTS PASSED (python3 -O SAFE) ===", flush=True)
 
 
 if __name__ == "__main__":

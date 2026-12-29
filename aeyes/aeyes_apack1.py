@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-/eɪ/eyes/∃! v4.5 — APACK1 Multi-File Directory Bundle & Evolving Edition Engine
+/eɪ/eyes/∃! v4.5.1 — APACK1 Multi-File Directory Bundle & Evolving Edition Engine
 ===============================================================================
 Zero servers. Zero third-party crypto dependencies (Python 3.10+ stdlib + NumPy + Pillow).
 Zero `assert` statements (100% immune to `python3 -O`). Bounded decompression (32 MiB).
@@ -35,6 +35,7 @@ import re
 import secrets
 import struct
 import sys
+import unicodedata
 import zlib
 from datetime import datetime, timezone
 from pathlib import Path
@@ -217,8 +218,9 @@ def validate_rel_posix_path(rel_path: str) -> str:
 
 
 def validate_path_collection(paths: list) -> None:
-    """Checks for duplicate paths, case-insensitive collisions (macOS/Windows), and file/dir prefix conflicts."""
+    """Checks for duplicate, Unicode NFC-equivalent, case-insensitive, and file/dir prefix collisions."""
     seen_exact = set()
+    seen_nfc = set()
     seen_lower = set()
     dir_prefixes_lower = set()
     file_paths_lower = set()
@@ -228,7 +230,11 @@ def validate_path_collection(paths: list) -> None:
         if p in seen_exact:
             raise ValueError(f"Duplicate file path rejected: {p!r}")
         seen_exact.add(p)
-        pl = p.lower()
+        p_nfc = unicodedata.normalize("NFC", p)
+        if p_nfc in seen_nfc:
+            raise ValueError(f"Unicode NFC-equivalent path collision rejected: {p!r}")
+        seen_nfc.add(p_nfc)
+        pl = p_nfc.lower()
         if pl in seen_lower:
             raise ValueError(f"Case-insensitive path collision rejected: {p!r}")
         seen_lower.add(pl)
@@ -621,7 +627,7 @@ def collect_directory_tree(src_dir: Path, ignore_hidden: bool = True) -> list:
                 raise ValueError(f"Symlink file rejected inside pack tree: {fp}")
             if not fp.is_file():
                 raise ValueError(f"Non-regular file rejected inside pack tree: {fp}")
-            rel = fp.relative_to(root).as_posix()
+            rel = unicodedata.normalize("NFC", fp.relative_to(root).as_posix())
             validate_rel_posix_path(rel)
             raw = fp.read_bytes()
             total_bytes += len(raw)
@@ -686,8 +692,10 @@ def build_apack1_envelope(
     if len(entries) > MAX_FILE_COUNT:
         raise ValueError(f"File count exceeds {MAX_FILE_COUNT}")
 
-    # Normalize & verify sorted paths
-    sorted_entries = sorted(entries, key=lambda x: x[0])
+    # Reject NFC-equivalent / case / prefix collisions before NFC-normalizing & sorting
+    validate_path_collection([p for p, _ in entries])
+    nfc_entries = [(unicodedata.normalize("NFC", p), raw) for p, raw in entries]
+    sorted_entries = sorted(nfc_entries, key=lambda x: x[0])
     validate_path_collection([p for p, _ in sorted_entries])
 
     file_metas = []
@@ -1369,7 +1377,7 @@ def cmd_inspect_or_unpack(args, do_unpack: bool) -> int:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="/eɪ/eyes/∃! v4.5 — APACK1 Multi-File Directory Bundle CLI")
+    ap = argparse.ArgumentParser(description="/eɪ/eyes/∃! v4.5.1 — APACK1 Multi-File Directory Bundle CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p_kg = sub.add_parser("keygen", help="Generate a fresh Ed25519 AEYES-SK / AEYES-VK keypair")
