@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-/eɪ/eyes/∃! v4.5 — APACK1 Security & Integrity Regression Suite (26 Tests · python3 -O Safe)
+/eɪ/eyes/∃! v4.5 — APACK1 Security & Integrity Regression Suite (28 Tests · python3 -O Safe)
 ============================================================================================
 Zero `assert` statements (100% immune to `python3 -O`).
 Tests `aeyes_apack1.py` across legitimate multi-file workflows, evolving hash-chained
@@ -446,7 +446,48 @@ def run_all() -> None:
             f"pack_blocked={nfc_col_pack}, verify_errs={v26['errors']}",
         )
 
-    print("\n=== ALL 26/26 APACK1 v4.5.1 SECURITY & INTEGRITY TESTS PASSED (python3 -O SAFE) ===", flush=True)
+        # 27. aeyes_library.embed_ae1_png uses true LSB Matching (±1), keeping high-fill blind RS low
+        import aeyes_library as lib
+        lib_src = (TOOLS_DIR / "aeyes_library.py").read_text(encoding="utf-8")
+        _check(
+            "27a. aeyes_library.py contains zero legacy LSB replacement (& 0xFE)",
+            "& 0xFE" not in lib_src and "_lsb_match_embed" in lib_src,
+            "found & 0xFE or missing _lsb_match_embed",
+        )
+        # Smooth gradient cover where naive LSB replacement spikes blind RS to ~70%
+        yy, xx = np.mgrid[0:256, 0:256]
+        smooth = np.stack([(xx * 0.7 + yy * 0.25 + 20), (xx * 0.3 + yy * 0.6 + 30), (xx * 0.5 + yy * 0.4 + 25)], axis=-1).clip(12, 244).astype(np.uint8)
+        smooth_cov = tmp / "smooth_cov.png"
+        smooth_out = tmp / "smooth_out.png"
+        Image.fromarray(smooth).save(smooth_cov, format="PNG")
+        # ~70% fill incompressible random bytes (compress=False)
+        rand_payload = os.urandom(int((256 * 256 * 3 // 8) * 0.70))
+        lib.embed_ae1_png(str(smooth_cov), str(smooth_out), rand_payload, passphrase="", compress=False, auto_upscale=False)
+        rec_lib = lib.extract_ae1_png(str(smooth_out), passphrase="")
+        rs_lib = ap.rs_analysis_rgb(np.array(Image.open(smooth_out).convert("RGB"), dtype=np.uint8))
+        _check(
+            f"27b. aeyes_library 70%-fill round-trip exact & low blind RS ({rs_lib['mean_abs']}% < 5.0%)",
+            rec_lib == rand_payload and rs_lib["mean_abs"] < 5.0,
+            f"rs={rs_lib}",
+        )
+
+        # 28. Offline Studio index.html static XSS & CSP security audit
+        studio_p = TOOLS_DIR.parent / "index.html"
+        if studio_p.is_file():
+            st_html = studio_p.read_text(encoding="utf-8")
+            _check(
+                "28. Offline Studio index.html has 0 innerHTML/insertAdjacentHTML/document.write sinks & active CSP",
+                (".innerHTML" not in st_html)
+                and ("insertAdjacentHTML" not in st_html)
+                and ("document.write" not in st_html)
+                and ('http-equiv="Content-Security-Policy"' in st_html)
+                and ("function renderChainDom(" in st_html),
+                "unsafe DOM sink or missing CSP in index.html",
+            )
+        else:
+            _check("28. Offline Studio index.html static audit (skipped: standalone test dir)", True)
+
+    print("\n=== ALL 28/28 APACK1 v4.5.2 SECURITY & INTEGRITY TESTS PASSED (python3 -O SAFE) ===", flush=True)
 
 
 if __name__ == "__main__":

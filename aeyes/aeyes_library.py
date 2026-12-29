@@ -162,6 +162,20 @@ def ae1_unpack(env: bytes, passphrase: str = "") -> bytes:
     body = xor_bytes(ct, keystream(enc_key, nonce, len(ct), b"aeyes-ctr-v41"))
     return safe_decompress(body) if (flags & 0x01) else body
 
+def _lsb_match_embed(flat: np.ndarray, pos: np.ndarray, bits: np.ndarray) -> None:
+    """In-place CSPRNG LSB Matching (±1) with 0->1 / 255->254 clamping (no LSB replacement)."""
+    vals = flat[pos]
+    mis = (vals & 1) != bits
+    if not np.any(mis):
+        return
+    mp = pos[mis]
+    mv = vals[mis].astype(np.int16)
+    rb = np.unpackbits(np.frombuffer(os.urandom((len(mv) + 7) // 8), dtype=np.uint8))[:len(mv)]
+    d = np.where(rb == 1, 1, -1).astype(np.int16)
+    d = np.where(mv == 0, 1, d)
+    d = np.where(mv == 255, -1, d)
+    flat[mp] = (mv + d).astype(np.uint8)
+
 def embed_ae1_png(cover_path: str, out_path: str, payload: bytes, passphrase: str = "",
                   compress: bool = True, auto_upscale: bool = True) -> dict:
     img = Image.open(cover_path).convert("RGB")
@@ -185,7 +199,7 @@ def embed_ae1_png(cover_path: str, out_path: str, payload: bytes, passphrase: st
     flat = arr.reshape(-1)
     pos_key, _, _ = _ae1_keys(passphrase)
     pos = _perm_from_seed(pos_key, len(flat), len(env_bits))
-    flat[pos] = (flat[pos] & 0xFE) | env_bits
+    _lsb_match_embed(flat, pos, env_bits)
     out_arr = flat.reshape(arr.shape)
     mse = float(np.mean((orig.astype(np.float64) - out_arr.astype(np.float64)) ** 2))
     psnr = 99.0 if mse == 0 else 10.0 * math.log10((255.0 ** 2) / mse)

@@ -4,7 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#080b14" />
-<title>/eɪ/eyes/∃! v4.5.1 — APACK1 Offline Multi-File Studio</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';" />
+<title>/eɪ/eyes/∃! v4.5.2 — APACK1 Offline Multi-File Studio</title>
 <style>
 :root {
   --bg:#080b14; --panel:#101626; --panel2:#161f36; --border:#263354;
@@ -159,7 +160,7 @@ nav.tabs button.active {
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>/eɪ/eyes/∃! v4.5.1 &mdash; APACK1 Offline Studio</h1>
+      <h1>/eɪ/eyes/∃! v4.5.2 &mdash; APACK1 Offline Studio</h1>
       <div class="sub">Multi-File Directory Trees &amp; Hash-Chained Continuity Portraits Inside Lossless PNGs</div>
     </div>
     <div class="badges">
@@ -294,9 +295,9 @@ nav.tabs button.active {
   <!-- ==================== TAB 3: SELF-TEST & WIRE SPEC ==================== -->
   <section id="tab-audit" class="tab-pane">
     <div class="card">
-      <h2>14-Test Live Cryptographic &amp; APACK1 Self-Test</h2>
+      <h2>15-Test Live Cryptographic &amp; APACK1 Self-Test</h2>
       <p class="desc">Runs entirely inside your browser with zero network access: verifies NIST SHA-256/512, RFC 8032 Ed25519 + small-order rejection, Pure-JS Raw PNG 5-filter decode, LSB Matching (&plusmn;1), APACK1 Edition 1 &rarr; Edition 2 hash chaining, path-traversal blocking, tamper fail-closed, and pure-JS ZIP_STORED export.</p>
-      <button class="btn" id="btn-selftest">Run 14-Test APACK1 + Raw PNG Self-Test</button>
+      <button class="btn" id="btn-selftest">Run 15-Test APACK1 + Raw PNG Self-Test</button>
       <div class="status" id="st-out"></div>
     </div>
 
@@ -1044,6 +1045,40 @@ function buildApack1Envelope(entries, name, description, note, signSkStr = "", p
 // ============================================================================
 const $ = id => document.getElementById(id);
 function setStatus(id, cls, msg) { const e = $(id); e.className = "status show " + cls; e.textContent = msg; }
+function renderChainDom(container, chain, links, rotOk) {
+  container.textContent = "";
+  const hdr = document.createElement("div");
+  hdr.style.fontWeight = "700";
+  hdr.style.color = "#d3b8ff";
+  hdr.style.marginBottom = "4px";
+  hdr.textContent = `Verified Edition Lineage (${links} Ed25519 Links${rotOk ? " · Key Rotated" : ""})`;
+  container.appendChild(hdr);
+  for (const c of chain) {
+    const row = document.createElement("div");
+    row.className = "chain-row";
+    const b = document.createElement("b");
+    b.textContent = `Ed #${c.edition}`;
+    row.appendChild(b);
+    row.appendChild(document.createTextNode(` (${sanitizeInline(c.date_utc)}) \u00B7 tree `));
+    const code = document.createElement("code");
+    code.textContent = `${String(c.tree_sha256 || "").slice(0, 12)}...`;
+    row.appendChild(code);
+    row.appendChild(document.createTextNode(` \u00B7 ${sanitizeInline(c.note)}`));
+    container.appendChild(row);
+  }
+}
+function renderTreeItemDom(fObj) {
+  const b = document.createElement("button");
+  b.className = "tree-item";
+  const spPath = document.createElement("span");
+  spPath.textContent = sanitizeInline(fObj.path);
+  const spSz = document.createElement("span");
+  spSz.className = "tree-sz";
+  spSz.textContent = `${fObj.size.toLocaleString()} B`;
+  b.appendChild(spPath);
+  b.appendChild(spSz);
+  return b;
+}
 function triggerDownload(blob, name) {
   const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(u), 4000);
@@ -1106,7 +1141,7 @@ async function runUnpack() {
 
   $("unp-explorer").style.display = "none"; $("unp-chain").style.display = "none";
   $("btn-unp-zip").style.display = $("btn-unp-sums").style.display = $("btn-unp-man").style.display = "none";
-  $("unp-pills").innerHTML = ""; activeUnpacked = null;
+  $("unp-pills").textContent = ""; activeUnpacked = null;
   setStatus("unp-status", "info", "Decoding raw PNG scanlines & verifying APACK1 signatures locally...");
   await new Promise(r => setTimeout(r, 20));
   try {
@@ -1131,14 +1166,12 @@ async function runUnpack() {
       `ManifestSHA: ${a.manifestSha}\nTreeSHA    : ${a.treeSha}` + (a.vkey ? `\nSigner VK  : ${a.vkey}` : "")
     );
     if (m.provenance && m.provenance.chain) {
-      $("unp-chain").innerHTML = `<div style="font-weight:700;color:#d3b8ff;margin-bottom:4px;">Verified Edition Lineage (${a.links} Ed25519 Links${a.rotOk ? " · Key Rotated" : ""})</div>` +
-        m.provenance.chain.map(c => `<div class="chain-row"><b>Ed #${c.edition}</b> (${sanitizeInline(c.date_utc)}) &middot; tree <code>${c.tree_sha256.slice(0,12)}...</code> &middot; ${sanitizeInline(c.note)}</div>`).join("");
+      renderChainDom($("unp-chain"), m.provenance.chain, a.links, a.rotOk);
       $("unp-chain").style.display = "block";
     }
-    const tree = $("unp-tree"); tree.innerHTML = "";
+    const tree = $("unp-tree"); tree.textContent = "";
     res.files.forEach((fObj, idx) => {
-      const b = document.createElement("button"); b.className = "tree-item";
-      b.innerHTML = `<span>${sanitizeInline(fObj.path)}</span><span class="tree-sz">${fObj.size.toLocaleString()} B</span>`;
+      const b = renderTreeItemDom(fObj);
       b.onclick = () => showFileInViewer(fObj, b);
       tree.appendChild(b);
       if (idx === 0) showFileInViewer(fObj, b);
@@ -1296,7 +1329,7 @@ async function makeSynPng5Filter(w, h, rgb) {
 }
 
 $("btn-selftest").onclick = async () => {
-  setStatus("st-out", "info", "Running 14-test APACK1 + Raw PNG Read/Write + Unicode/NFC self-test...");
+  setStatus("st-out", "info", "Running 15-test APACK1 + Raw PNG Read/Write + Unicode/NFC + XSS-Safety self-test...");
   await new Promise(r => setTimeout(r, 20));
   const log = []; let allOk = true;
   const check = (name, cond) => { log.push(`[${cond ? "PASS" : "FAIL"}] ${name}`); if (!cond) allOk = false; };
@@ -1353,7 +1386,16 @@ $("btn-selftest").onclick = async () => {
     let nfcColRej = false; try { validatePathCollection([nfcP, nfdP]); } catch (_) { nfcColRej = true; }
     check("14. Unicode code-point sort (U+E000 < U+1F600) & NFC normalization/collision block", cpOk && bNfd.manifest.files[0].path === nfcP && nfcColRej);
 
-    setStatus("st-out", allOk ? "ok" : "err", log.join("\n") + `\n\nOVERALL: ${allOk ? "14/14 100% GREEN IN THIS BROWSER!" : "FAILED"}`);
+    const xssStr = '<img src=x onerror="window.__aeyes_xss=1">';
+    const xssChainEl = document.createElement("div");
+    renderChainDom(xssChainEl, [{ edition: 1, date_utc: xssStr, tree_sha256: "a".repeat(64), note: xssStr }], "1/1", false);
+    const xssTreeEl = renderTreeItemDom({ path: xssStr, size: 42 });
+    const xssSafe = xssChainEl.querySelectorAll("img,script,svg,iframe").length === 0
+      && xssTreeEl.querySelectorAll("img,script,svg,iframe").length === 0
+      && xssChainEl.textContent.includes(xssStr) && xssTreeEl.textContent.includes(xssStr);
+    check("15. Zero-innerHTML DOM rendering neutralizes hostile <img onerror> notes/paths", xssSafe);
+
+    setStatus("st-out", allOk ? "ok" : "err", log.join("\n") + `\n\nOVERALL: ${allOk ? "15/15 100% GREEN IN THIS BROWSER!" : "FAILED"}`);
   } catch (e) {
     setStatus("st-out", "err", log.join("\n") + "\nERROR: " + e.message);
   }
