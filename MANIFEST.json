@@ -2,7 +2,7 @@
   "repository": "https://github.com/THiiiRD-v1/ei-eyes-ex",
   "pages_url": "https://thiiird-v1.github.io/ei-eyes-ex/",
   "version": "v4.5.1",
-  "generated_utc": "2026-12-29T06:29:42Z",
+  "generated_utc": "2026-12-29T06:59:40Z",
   "security_gates": {
     "ast_zero_asserts": "PASS",
     "test_apack1_security": "26/26 PASS (python3 -O)",
@@ -10,7 +10,7 @@
     "sandbox_ed2_pinned_verify": "VERIFIED (PINNED)"
   },
   "total_files": 21,
-  "total_bytes": 1827006,
+  "total_bytes": 1839276,
   "files": [
     {
       "path": ".gitignore",
@@ -69,18 +69,18 @@
     },
     {
       "path": "docs/AEYES_SPEC.md",
-      "bytes": 8632,
-      "sha256": "f394d6d57d94db0a73fe686211f438fab740d6cedd808c065368d1ca24c0adbd"
+      "bytes": 12480,
+      "sha256": "69f83aa9197562c21d8ca943fd7937a01c25b3caf4beebe1de869980a5f4b7f3"
     },
     {
       "path": "docs/APACK1_Studio_Technical_Manual.html",
-      "bytes": 44701,
-      "sha256": "da404ac440b07efb5127a05834cd1a7fea4c5644a2d38b06f62b33061f9142df"
+      "bytes": 46303,
+      "sha256": "fce7086ab6c0a6ba8c0e6a50b04133723ada0820da09dfce38e08dad8e558af7"
     },
     {
       "path": "docs/APACK1_Studio_Technical_Manual.pdf",
-      "bytes": 137975,
-      "sha256": "e9a2e56a2656984636363991938ed02419644369a6e326d98b6a2f2a471868fd"
+      "bytes": 144795,
+      "sha256": "40f1ad61500d7026f7557485e031c1403cf1ce39963cb98c6a2256571d539e22"
     },
     {
       "path": "examples/SANDBOX_VERIFY.txt",
