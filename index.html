@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#080b14" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';" />
-<title>/eɪ/eyes/∃! v4.5.2 — APACK1 Offline Multi-File Studio</title>
+<title>/eɪ/eyes/∃! v4.5.3 — APACK1 Offline Multi-File Studio</title>
 <style>
 :root {
   --bg:#080b14; --panel:#101626; --panel2:#161f36; --border:#263354;
@@ -160,7 +160,7 @@ nav.tabs button.active {
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>/eɪ/eyes/∃! v4.5.2 &mdash; APACK1 Offline Studio</h1>
+      <h1>/eɪ/eyes/∃! v4.5.3 &mdash; APACK1 Offline Studio</h1>
       <div class="sub">Multi-File Directory Trees &amp; Hash-Chained Continuity Portraits Inside Lossless PNGs</div>
     </div>
     <div class="badges">
@@ -295,9 +295,9 @@ nav.tabs button.active {
   <!-- ==================== TAB 3: SELF-TEST & WIRE SPEC ==================== -->
   <section id="tab-audit" class="tab-pane">
     <div class="card">
-      <h2>15-Test Live Cryptographic &amp; APACK1 Self-Test</h2>
+      <h2>16-Test Live Cryptographic &amp; APACK1 Self-Test</h2>
       <p class="desc">Runs entirely inside your browser with zero network access: verifies NIST SHA-256/512, RFC 8032 Ed25519 + small-order rejection, Pure-JS Raw PNG 5-filter decode, LSB Matching (&plusmn;1), APACK1 Edition 1 &rarr; Edition 2 hash chaining, path-traversal blocking, tamper fail-closed, and pure-JS ZIP_STORED export.</p>
-      <button class="btn" id="btn-selftest">Run 15-Test APACK1 + Raw PNG Self-Test</button>
+      <button class="btn" id="btn-selftest">Run 16-Test APACK1 + Raw PNG Self-Test</button>
       <div class="status" id="st-out"></div>
     </div>
 
@@ -1225,27 +1225,83 @@ async function loadSandboxEd2Demo() {
 }
 $("btn-unp-demo").onclick = loadSandboxEd2Demo;
 
-// --- TAB 2: PACK DIRECTORY ---
-let pkEntries = [], pkCoverFile = null, lastPackedBlob = null, lastPackedName = "portrait_apack1.png", lastPackedManifest = null;
-$("in-pk-dir").addEventListener("change", async () => {
-  const fl = Array.from($("in-pk-dir").files || []);
-  pkEntries = [];
-  if (!fl.length) return;
-  // Strip shared top-level folder prefix from webkitRelativePath so paths are cleanly relative inside pack
-  const rels = fl.map(f => (f.webkitRelativePath || f.name).replace(/\\/g, "/"));
-  const firstPrefix = rels[0].includes("/") ? rels[0].split("/")[0] + "/" : "";
-  const stripRoot = firstPrefix && rels.every(r => r.startsWith(firstPrefix));
-  let totalB = 0;
-  for (let i = 0; i < fl.length; i++) {
-    let rp = (stripRoot ? rels[i].slice(firstPrefix.length) : rels[i]).normalize("NFC");
-    if (!rp || rp.split("/").some(s => s.startsWith("."))) continue;
-    const b = new Uint8Array(await fl[i].arrayBuffer());
-    totalB += b.length;
-    pkEntries.push({ path: rp, bytes: b });
+// --- TAB 2: PACK DIRECTORY (LG-02 Race-Free Monotonic Selection & Frozen Submission) ---
+let pkEntries = Object.freeze([]), pkLoadSeq = 0, pkReading = false, pkPacking = false;
+let pkCoverFile = null, lastPackedBlob = null, lastPackedName = "portrait_apack1.png", lastPackedManifest = null, lastPackedPreviewUrl = null;
+
+function syncPackBtnState() {
+  const btn = $("btn-pk-run");
+  if (btn) btn.disabled = Boolean(pkReading || pkPacking);
+}
+function clearPackedOutput() {
+  lastPackedBlob = null;
+  lastPackedManifest = null;
+  if (lastPackedPreviewUrl) {
+    try { URL.revokeObjectURL(lastPackedPreviewUrl); } catch (_) {}
+    lastPackedPreviewUrl = null;
   }
-  $("pk-dir-lbl").textContent = `${pkEntries.length} files selected (${(totalB/1024).toFixed(1)} KB raw)`;
+  const prevImg = $("pk-preview");
+  if (prevImg) prevImg.removeAttribute("src");
+  const wrap = $("pk-out-wrap");
+  if (wrap) wrap.style.display = "none";
+}
+
+async function loadPackDirectorySelection(fileList, opts = {}) {
+  const silentStatus = Boolean(opts.silentStatus);
+  const mySeq = ++pkLoadSeq;
+  const fl = Array.from(fileList || []);
+  pkEntries = Object.freeze([]);
+  clearPackedOutput();
+  if (!fl.length) {
+    pkReading = false;
+    syncPackBtnState();
+    $("pk-dir-lbl").textContent = "Select a directory containing .md / .json files";
+    return { superseded: false, count: 0 };
+  }
+  pkReading = true;
+  syncPackBtnState();
+  $("pk-dir-lbl").textContent = `Reading ${fl.length} file(s)...`;
+  const localEntries = [];
+  let totalB = 0;
+  try {
+    // Strip shared top-level folder prefix from webkitRelativePath so paths are cleanly relative inside pack
+    const rels = fl.map(f => (f.webkitRelativePath || f.name).replace(/\\/g, "/"));
+    const firstPrefix = rels[0].includes("/") ? rels[0].split("/")[0] + "/" : "";
+    const stripRoot = firstPrefix && rels.every(r => r.startsWith(firstPrefix));
+    for (let i = 0; i < fl.length; i++) {
+      if (mySeq !== pkLoadSeq) return { superseded: true, count: 0 };
+      let rp = (stripRoot ? rels[i].slice(firstPrefix.length) : rels[i]).normalize("NFC");
+      if (!rp || rp.split("/").some(s => s.startsWith("."))) continue;
+      const buf = await fl[i].arrayBuffer();
+      if (mySeq !== pkLoadSeq) return { superseded: true, count: 0 };
+      const b = new Uint8Array(buf);
+      totalB += b.length;
+      localEntries.push(Object.freeze({ path: rp, bytes: b }));
+    }
+    if (mySeq !== pkLoadSeq) return { superseded: true, count: 0 };
+    pkEntries = Object.freeze(localEntries);
+    pkReading = false;
+    syncPackBtnState();
+    $("pk-dir-lbl").textContent = `${pkEntries.length} files selected (${(totalB/1024).toFixed(1)} KB raw)`;
+    return { superseded: false, count: pkEntries.length };
+  } catch (err) {
+    if (mySeq !== pkLoadSeq) return { superseded: true, count: 0 };
+    pkEntries = Object.freeze([]);
+    pkReading = false;
+    syncPackBtnState();
+    $("pk-dir-lbl").textContent = "Folder read failed — re-select folder";
+    if (!silentStatus) setStatus("pk-status", "err", "Folder read failed: " + (err && err.message ? err.message : String(err)));
+    return { superseded: false, error: err };
+  }
+}
+
+$("in-pk-dir").addEventListener("change", () => { loadPackDirectorySelection($("in-pk-dir").files); });
+wireSingleDrop("dz-pk-cover", "in-pk-cover", fs => {
+  pkCoverFile = fs[0];
+  clearPackedOutput();
+  $("pk-cover-lbl").textContent = `${pkCoverFile.name} (${Math.round(pkCoverFile.size/1024)} KB)`;
 });
-wireSingleDrop("dz-pk-cover", "in-pk-cover", fs => { pkCoverFile = fs[0]; $("pk-cover-lbl").textContent = `${pkCoverFile.name} (${Math.round(pkCoverFile.size/1024)} KB)`; });
+$("in-pk-prev").addEventListener("change", () => { clearPackedOutput(); });
 $("btn-pk-keygen").onclick = () => {
   const { sk, vk } = ed25519Keygen();
   $("pk-sk").value = fmtKey("SK", sk);
@@ -1257,9 +1313,15 @@ $("btn-pk-dl-man").onclick = () => {
 };
 
 $("btn-pk-run").onclick = async () => {
-  if (!pkEntries.length) return setStatus("pk-status", "warn", "Choose a source directory with files first.");
+  if (pkReading) return setStatus("pk-status", "warn", "Folder import is still in progress — wait until reading completes before sealing.");
+  if (pkPacking) return;
+  const submittedEntries = Object.freeze(pkEntries.slice());
+  const submitSeq = pkLoadSeq;
+  if (!submittedEntries.length) return setStatus("pk-status", "warn", "Choose a source directory with files first.");
   if (!pkCoverFile) return setStatus("pk-status", "warn", "Choose a clean master portrait PNG first.");
-  $("pk-out-wrap").style.display = "none";
+  pkPacking = true;
+  syncPackBtnState();
+  clearPackedOutput();
   setStatus("pk-status", "info", "Packing directory tree, signing Ed25519, embedding via LSB Matching (±1) & self-verifying...");
   await new Promise(r => setTimeout(r, 20));
   try {
@@ -1274,7 +1336,7 @@ $("btn-pk-run").onclick = async () => {
     const desc = $("pk-desc").value.trim();
     const note = $("pk-note").value.trim() || "Edition update";
     const skStr = $("pk-sk").value.trim();
-    const { env, manifest, manifestSha } = buildApack1Envelope(pkEntries, name, desc, note, skStr, prevMan);
+    const { env, manifest, manifestSha } = buildApack1Envelope(submittedEntries, name, desc, note, skStr, prevMan);
     const pass = $("pk-pass").value;
     const ae1 = await ae1Pack(env, pass);
     const dec = await loadFileRgbExact(pkCoverFile);
@@ -1293,12 +1355,18 @@ $("btn-pk-run").onclick = async () => {
     const chkRaw = await ae1ExtractRgb(chkDec.rgb, pass);
     const vkPin = manifest.provenance ? manifest.provenance.vkey : null;
     const chk = unpackApack1Envelope(chkRaw, vkPin, manifestSha, manifest.tree_sha256);
-    if (chk.files.length !== pkEntries.length) throw new Error("Self-verify count mismatch");
+    if (chk.files.length !== submittedEntries.length) throw new Error("Self-verify count mismatch");
+
+    if (submitSeq !== pkLoadSeq) {
+      setStatus("pk-status", "warn", "Folder selection changed while packing — stale output discarded. Click Seal again for the new selection.");
+      return;
+    }
 
     lastPackedBlob = blob;
     lastPackedManifest = manifest;
     lastPackedName = name.toLowerCase().replace(/[^a-z0-9]+/g, "_") + `_ed${manifest.edition}.png`;
-    $("pk-preview").src = URL.createObjectURL(blob);
+    lastPackedPreviewUrl = URL.createObjectURL(blob);
+    $("pk-preview").src = lastPackedPreviewUrl;
     $("pk-out-wrap").style.display = "block";
     setStatus("pk-status", "ok",
       `SEALED & 100% BIT-EXACT SELF-VERIFIED: ${lastPackedName}\n` +
@@ -1309,6 +1377,9 @@ $("btn-pk-run").onclick = async () => {
     );
   } catch (e) {
     setStatus("pk-status", "err", "Pack failed: " + e.message);
+  } finally {
+    pkPacking = false;
+    syncPackBtnState();
   }
 };
 
@@ -1329,7 +1400,7 @@ async function makeSynPng5Filter(w, h, rgb) {
 }
 
 $("btn-selftest").onclick = async () => {
-  setStatus("st-out", "info", "Running 15-test APACK1 + Raw PNG Read/Write + Unicode/NFC + XSS-Safety self-test...");
+  setStatus("st-out", "info", "Running 16-test APACK1 + Raw PNG + Unicode/NFC + XSS + Race-Safety self-test...");
   await new Promise(r => setTimeout(r, 20));
   const log = []; let allOk = true;
   const check = (name, cond) => { log.push(`[${cond ? "PASS" : "FAIL"}] ${name}`); if (!cond) allOk = false; };
@@ -1395,7 +1466,24 @@ $("btn-selftest").onclick = async () => {
       && xssChainEl.textContent.includes(xssStr) && xssTreeEl.textContent.includes(xssStr);
     check("15. Zero-innerHTML DOM rendering neutralizes hostile <img onerror> notes/paths", xssSafe);
 
-    setStatus("st-out", allOk ? "ok" : "err", log.join("\n") + `\n\nOVERALL: ${allOk ? "15/15 100% GREEN IN THIS BROWSER!" : "FAILED"}`);
+    // 16. LG-02 Regression: overlapping delayed folder reads (A starts, B finishes, A finishes late) never mix
+    const prevPkEntries = pkEntries, prevPkLbl = $("pk-dir-lbl").textContent;
+    let releaseA;
+    const waitA = new Promise(r => { releaseA = r; });
+    const mockA = [{ name: "first.txt", webkitRelativePath: "folderA/first.txt", arrayBuffer: async () => { await waitA; return utf8("from-A").buffer; } }];
+    const mockB = [{ name: "second.txt", webkitRelativePath: "folderB/second.txt", arrayBuffer: async () => utf8("from-B").buffer }];
+    const pA = loadPackDirectorySelection(mockA, { silentStatus: true });
+    const midLocked = pkReading === true && $("btn-pk-run").disabled === true;
+    const pB = loadPackDirectorySelection(mockB, { silentStatus: true });
+    await pB;
+    releaseA();
+    await pA;
+    const racePaths = pkEntries.map(e => e.path);
+    const raceOk = midLocked && Object.isFrozen(pkEntries) && racePaths.length === 1 && racePaths[0] === "second.txt" && !pkReading && !$("btn-pk-run").disabled;
+    pkEntries = prevPkEntries; $("pk-dir-lbl").textContent = prevPkLbl; syncPackBtnState();
+    check("16. Overlapping Tab 2 folder selections isolated & frozen (LG-02 race blocked)", raceOk);
+
+    setStatus("st-out", allOk ? "ok" : "err", log.join("\n") + `\n\nOVERALL: ${allOk ? "16/16 100% GREEN IN THIS BROWSER!" : "FAILED"}`);
   } catch (e) {
     setStatus("st-out", "err", log.join("\n") + "\nERROR: " + e.message);
   }

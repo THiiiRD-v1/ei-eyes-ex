@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-/eɪ/eyes/∃! v4.5.1 — APACK1 Multi-File Directory Bundle & Evolving Edition Engine
+/eɪ/eyes/∃! v4.5.3 — APACK1 Multi-File Directory Bundle & Evolving Edition Engine
 ===============================================================================
 Zero servers. Zero third-party crypto dependencies (Python 3.10+ stdlib + NumPy + Pillow).
 Zero `assert` statements (100% immune to `python3 -O`). Bounded decompression (32 MiB).
@@ -1168,10 +1168,45 @@ def unpack_apack1_envelope(
     }
 
 
-def write_verified_tree(files: list, out_dir: Path, overwrite: bool = False, write_sha256sums: bool = False) -> Path:
+def _check_sha256sums_collision(files: list, dest_resolved: Path, sums_target: Path) -> None:
+    """
+    LG-01 Preflight: fail closed BEFORE writing any files if the checksum destination
+    collides (exact, case-insensitive, NFC-equivalent, or file/dir prefix) with any
+    archived path inside `files`, or if `sums_target` is an existing directory/symlink.
+    """
+    if sums_target.is_symlink() or sums_target.is_dir():
+        raise FileExistsError(f"Checksum output path must not be a directory or symlink: {sums_target}")
+    sums_resolved = sums_target.resolve()
+    try:
+        rel_sums = unicodedata.normalize("NFC", sums_resolved.relative_to(dest_resolved).as_posix()).lower()
+    except ValueError:
+        # Checksum file lives safely outside out_dir — no in-tree collision possible
+        return
+
+    for rel, _ in files:
+        rel_norm = unicodedata.normalize("NFC", rel).lower()
+        if (
+            rel_norm == rel_sums
+            or rel_norm.startswith(rel_sums + "/")
+            or rel_sums.startswith(rel_norm + "/")
+        ):
+            raise FileExistsError(
+                f"Refused to overwrite archived path {rel!r} with checksum file {sums_target.name!r} "
+                f"(pass --sha256sums-out <external-path> or omit --write-sha256sums)"
+            )
+
+
+def write_verified_tree(
+    files: list,
+    out_dir: Path,
+    overwrite: bool = False,
+    write_sha256sums: bool = False,
+    sha256sums_out: Path = None,
+) -> Path:
     """
     Safely writes already-verified `(rel_posix_path, bytes)` entries to `out_dir`.
-    Re-checks every destination path resolves strictly inside `out_dir` (defense in depth).
+    Re-checks every destination path resolves strictly inside `out_dir` (defense in depth)
+    and preflights checksum output paths against archived entries BEFORE touching disk.
     """
     dest = Path(out_dir)
     if dest.exists():
@@ -1181,24 +1216,41 @@ def write_verified_tree(files: list, out_dir: Path, overwrite: bool = False, wri
             raise FileExistsError(
                 f"Destination directory is not empty: {dest} (pass --overwrite to allow writing into existing folder)"
             )
-    else:
-        dest.mkdir(parents=True, exist_ok=True)
 
     root_resolved = dest.resolve()
-    sums_lines = []
-    for rel, data in files:
+    sums_target = None
+    if sha256sums_out is not None:
+        sums_target = Path(sha256sums_out)
+    elif write_sha256sums:
+        sums_target = dest / "APACK1_SHA256SUMS.txt"
+
+    # Preflight ALL archived paths & checksum target BEFORE creating directories or writing bytes!
+    for rel, _ in files:
         validate_rel_posix_path(rel)
         target = (dest / Path(*rel.split("/"))).resolve()
         try:
             target.relative_to(root_resolved)
         except ValueError:
             raise ValueError(f"Refused path escaping destination directory: {rel!r}")
+
+    if sums_target is not None:
+        _check_sha256sums_collision(files, root_resolved, sums_target)
+        if sums_target.exists() and not overwrite:
+            raise FileExistsError(
+                f"Checksum output file already exists: {sums_target} (pass --overwrite to replace)"
+            )
+
+    dest.mkdir(parents=True, exist_ok=True)
+    sums_lines = []
+    for rel, data in files:
+        target = (dest / Path(*rel.split("/"))).resolve()
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
         sums_lines.append(f"{hashlib.sha256(data).hexdigest()}  {rel}")
 
-    if write_sha256sums:
-        (dest / "APACK1_SHA256SUMS.txt").write_text("\n".join(sums_lines) + "\n", encoding="utf-8")
+    if sums_target is not None:
+        sums_target.parent.mkdir(parents=True, exist_ok=True)
+        sums_target.write_text("\n".join(sums_lines) + "\n", encoding="utf-8")
     return dest
 
 
@@ -1364,20 +1416,27 @@ def cmd_inspect_or_unpack(args, do_unpack: bool) -> int:
         print(sanitize_inline(f"    {fm['sha256'][:12]}...  {fm['size']:>9,d} B  {fm['path']}"))
 
     if do_unpack:
-        dest = write_verified_tree(
-            res["files"],
-            Path(args.out_dir),
-            overwrite=args.overwrite,
-            write_sha256sums=args.write_sha256sums,
-        )
+        sums_out = Path(args.sha256sums_out) if getattr(args, "sha256sums_out", None) else None
+        try:
+            dest = write_verified_tree(
+                res["files"],
+                Path(args.out_dir),
+                overwrite=args.overwrite,
+                write_sha256sums=args.write_sha256sums,
+                sha256sums_out=sums_out,
+            )
+        except Exception as e:
+            print(sanitize_inline(f"[UNPACK ERROR] {e}"), file=sys.stderr)
+            return 2
         print(sanitize_inline(f"[UNPACKED BIT-EXACT] {len(res['files'])} files -> {dest}"))
-        if args.write_sha256sums:
-            print(sanitize_inline(f"  Checksums written -> {dest / 'APACK1_SHA256SUMS.txt'} (verify via: cd <dir> && sha256sum -c APACK1_SHA256SUMS.txt)"))
+        if sums_out is not None or args.write_sha256sums:
+            written_sums = sums_out if sums_out is not None else (dest / "APACK1_SHA256SUMS.txt")
+            print(sanitize_inline(f"  Checksums written -> {written_sums} (verify via: cd <out-dir> && sha256sum -c <sums-file>)"))
     return 0
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="/eɪ/eyes/∃! v4.5.1 — APACK1 Multi-File Directory Bundle CLI")
+    ap = argparse.ArgumentParser(description="/eɪ/eyes/∃! v4.5.3 — APACK1 Multi-File Directory Bundle CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p_kg = sub.add_parser("keygen", help="Generate a fresh Ed25519 AEYES-SK / AEYES-VK keypair")
@@ -1417,7 +1476,8 @@ def main() -> int:
         if name == "unpack":
             p_u.add_argument("--out-dir", required=True, help="Destination folder for recovered files")
             p_u.add_argument("--overwrite", action="store_true", help="Allow extracting into non-empty folder")
-            p_u.add_argument("--write-sha256sums", action="store_true", help="Write APACK1_SHA256SUMS.txt inside out-dir")
+            p_u.add_argument("--write-sha256sums", action="store_true", help="Write APACK1_SHA256SUMS.txt inside out-dir (fails closed if archived path collides)")
+            p_u.add_argument("--sha256sums-out", default=None, help="Write verified SHA-256 checksums to an explicit path (recommended outside --out-dir)")
 
     args = ap.parse_args()
     if args.cmd == "keygen":

@@ -1,18 +1,20 @@
 {
   "repository": "https://github.com/THiiiRD-v1/ei-eyes-ex",
   "pages_url": "https://thiiird-v1.github.io/ei-eyes-ex/",
-  "version": "v4.5.2",
-  "generated_utc": "2026-12-29T19:17:08Z",
+  "version": "v4.5.3",
+  "generated_utc": "2026-12-29T22:00:20Z",
   "security_gates": {
     "ast_zero_asserts": "PASS",
-    "test_apack1_security": "28/28 PASS (python3 -O)",
+    "test_apack1_security": "30/30 PASS (python3 -O)",
     "test_v44_security": "27/27 PASS (python3 -O)",
+    "lg01_checksum_collision_preflight": "PASS",
+    "lg02_studio_race_and_freeze": "PASS",
     "studio_zero_innerhtml_and_csp": "PASS",
     "aeyes_library_lsb_matching": "PASS",
     "sandbox_ed2_pinned_verify": "VERIFIED (PINNED)"
   },
   "total_files": 21,
-  "total_bytes": 1844892,
+  "total_bytes": 1855857,
   "files": [
     {
       "path": ".gitignore",
@@ -31,13 +33,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 15040,
-      "sha256": "73f44f78f65e429d65a3d99f4433ff701693cc51b85e0c855d03085430201d85"
+      "bytes": 15049,
+      "sha256": "903cbfee400aa41780093a38e4abe5a12eb426f4f9691cf6818b3bcaa231882c"
     },
     {
       "path": "aeyes/aeyes_apack1.py",
-      "bytes": 60355,
-      "sha256": "98e776914473311dcf0434f28aa1fbc38d6983340092bfbaf0dc72ae42319849"
+      "bytes": 63094,
+      "sha256": "a4b15207c832034834b31aa321771d31de6270fa24b391d6e823637f6788aeae"
     },
     {
       "path": "aeyes/aeyes_ghost.py",
@@ -101,8 +103,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 80946,
-      "sha256": "19a10d901dd77e50cdc508808efffc3f8115991a3d6a806feffb6e98f9901929"
+      "bytes": 84938,
+      "sha256": "3f704732667f4f2c3609d070966c55fc1a638af836e6d75d0ea2a4b30cb1094b"
     },
     {
       "path": "requirements.txt",
@@ -111,8 +113,8 @@
     },
     {
       "path": "tests/test_apack1_security.py",
-      "bytes": 25772,
-      "sha256": "95bb01597dabc007d7d880a6008c9da420e7084c07fa0d96104e12de7a5ee42b"
+      "bytes": 29997,
+      "sha256": "7408f4cffadd7f5d0b44df4a2aba32a876810c522d77e3a66905fefb92c4ddbc"
     },
     {
       "path": "tests/test_v44_security.py",

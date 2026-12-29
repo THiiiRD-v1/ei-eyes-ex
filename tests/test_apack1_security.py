@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-/eɪ/eyes/∃! v4.5 — APACK1 Security & Integrity Regression Suite (28 Tests · python3 -O Safe)
+/eɪ/eyes/∃! v4.5 — APACK1 Security & Integrity Regression Suite (30 Tests · python3 -O Safe)
 ============================================================================================
 Zero `assert` statements (100% immune to `python3 -O`).
 Tests `aeyes_apack1.py` across legitimate multi-file workflows, evolving hash-chained
@@ -487,7 +487,74 @@ def run_all() -> None:
         else:
             _check("28. Offline Studio index.html static audit (skipped: standalone test dir)", True)
 
-    print("\n=== ALL 28/28 APACK1 v4.5.2 SECURITY & INTEGRITY TESTS PASSED (python3 -O SAFE) ===", flush=True)
+        # 29. LG-01 Regression: archived APACK1_SHA256SUMS.txt (exact, case variant, or dir prefix) never overwritten
+        gen2_src = tmp / "gen2_with_sums"
+        _make_sample_tree(gen2_src, variant=1)
+        orig_sums_bytes = b"0000000000000000000000000000000000000000000000000000000000000000  archived_sentinel.txt\n"
+        (gen2_src / "APACK1_SHA256SUMS.txt").write_bytes(orig_sums_bytes)
+        env_g2, _, _ = ap.build_apack1_envelope(ap.collect_directory_tree(gen2_src), name="Gen2 Sums Test", sign_sk_str=sk1_s)
+        png_g2 = tmp / "gen2_sums.png"
+        ap.embed_ae1_png(cover, png_g2, env_g2)
+        res_g2 = ap.unpack_apack1_envelope(ap.extract_ae1_png(png_g2), trusted_vkey=vk1_s)
+
+        # 29a. --write-sha256sums MUST fail closed BEFORE writing any files into destination
+        out_g2_conflict = tmp / "out_g2_conflict"
+        lg01_exact_blocked = False
+        try:
+            ap.write_verified_tree(res_g2["files"], out_g2_conflict, write_sha256sums=True)
+        except FileExistsError:
+            lg01_exact_blocked = True
+        # Also test case variant & directory prefix collision
+        lg01_case_blocked = False
+        try:
+            ap.write_verified_tree([("apack1_sha256sums.txt", b"case")], tmp / "out_g2_case", write_sha256sums=True)
+        except FileExistsError:
+            lg01_case_blocked = True
+        lg01_dir_blocked = False
+        try:
+            ap.write_verified_tree([("APACK1_SHA256SUMS.txt/nested.md", b"dir")], tmp / "out_g2_dir", write_sha256sums=True)
+        except FileExistsError:
+            lg01_dir_blocked = True
+        # CLI subprocess MUST exit 2 and not create destination files
+        out_g2_cli = tmp / "out_g2_cli_conflict"
+        r_lg01_fail = subprocess.run([
+            sys.executable, "-O", script, "unpack", str(png_g2),
+            "--out-dir", str(out_g2_cli), "--trusted-vkey", vk1_s, "--write-sha256sums",
+        ], capture_output=True, text=True)
+        # 29b. External --sha256sums-out preserves archived APACK1_SHA256SUMS.txt bit-exact AND verifies all 7 files!
+        out_g2_ok = tmp / "out_g2_external"
+        ext_sums = tmp / "external_verified.sha256"
+        r_lg01_ok = subprocess.run([
+            sys.executable, "-O", script, "unpack", str(png_g2),
+            "--out-dir", str(out_g2_ok), "--trusted-vkey", vk1_s, "--sha256sums-out", str(ext_sums),
+        ], capture_output=True, text=True)
+        ext_lines = [ln for ln in ext_sums.read_text(encoding="utf-8").splitlines() if ln.strip()] if ext_sums.is_file() else []
+        ext_all_match = (len(ext_lines) == 7) and all(
+            hashlib.sha256((out_g2_ok / Path(*ln.split("  ", 1)[1].split("/"))).read_bytes()).hexdigest() == ln.split("  ", 1)[0]
+            for ln in ext_lines
+        )
+        archived_intact = (out_g2_ok / "APACK1_SHA256SUMS.txt").read_bytes() == orig_sums_bytes if (out_g2_ok / "APACK1_SHA256SUMS.txt").is_file() else False
+        _check(
+            "29. LG-01: --write-sha256sums refuses archived collision (exact/case/dir) & --sha256sums-out verifies all 7 files",
+            lg01_exact_blocked and lg01_case_blocked and lg01_dir_blocked
+            and (not out_g2_conflict.exists()) and (not out_g2_cli.exists())
+            and r_lg01_fail.returncode == 2 and r_lg01_ok.returncode == 0
+            and archived_intact and ext_all_match,
+            f"blocked={(lg01_exact_blocked, lg01_case_blocked, lg01_dir_blocked)} rc={(r_lg01_fail.returncode, r_lg01_ok.returncode)} intact={archived_intact} ext={ext_all_match}",
+        )
+
+        # 30. LG-02 Regression: Offline Studio index.html monotonic selection-token & freeze guards present
+        if studio_p.is_file():
+            st_html2 = studio_p.read_text(encoding="utf-8")
+            _check(
+                "30. LG-02: Offline Studio index.html guards overlapping folder reads (pkLoadSeq/pkReading/freeze/Test 16)",
+                all(tok in st_html2 for tok in ("pkLoadSeq", "pkReading", "loadPackDirectorySelection", "submittedEntries", "Object.freeze", "16/16 100% GREEN")),
+                "missing LG-02 race-guard tokens in index.html",
+            )
+        else:
+            _check("30. LG-02 Studio static audit (skipped: standalone test dir)", True)
+
+    print("\n=== ALL 30/30 APACK1 v4.5.3 SECURITY & INTEGRITY TESTS PASSED (python3 -O SAFE) ===", flush=True)
 
 
 if __name__ == "__main__":

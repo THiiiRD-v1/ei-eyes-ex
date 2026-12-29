@@ -3,8 +3,8 @@
 ### Zero-Server Cryptographic Pixel Vaults · Multi-File Directory Trees (`APACK1`) · Evolving Ed25519 Living Portraits · GF(256) Shamir Books · Dual-Key Ghost Vaults
 
 [![Launch Offline Studio](https://img.shields.io/badge/Launch%20Offline%20Studio-100%25%20Browser%20App-d8b25a.svg)](https://thiiird-v1.github.io/ei-eyes-ex/)
-[![Release](https://img.shields.io/badge/Release-v4.5.2%20(APACK1%20%2B%20v4.4)-a374ff.svg)](https://github.com/THiiiRD-v1/ei-eyes-ex/releases)
-[![Security Suite](https://img.shields.io/badge/Security%20Tests-55%2F55%20PASS%20(python3%20--O)-3ad29f.svg)](tests/)
+[![Release](https://img.shields.io/badge/Release-v4.5.3%20(APACK1%20%2B%20v4.4)-a374ff.svg)](https://github.com/THiiiRD-v1/ei-eyes-ex/releases)
+[![Security Suite](https://img.shields.io/badge/Security%20Tests-57%2F57%20PASS%20(python3%20--O)-3ad29f.svg)](tests/)
 [![Technical Manual](https://img.shields.io/badge/Technical%20Manual-7--Page%20PDF-2563eb.svg)](docs/APACK1_Studio_Technical_Manual.pdf)
 [![Wire Spec](https://img.shields.io/badge/Open%20Spec-Library--Independent-6366f1.svg)](docs/AEYES_SPEC.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -48,7 +48,7 @@ Two pre-sealed lossless sandbox portraits (`examples/apack1_sandbox_ed1.png` →
 
 ### Option A — 100% Offline Browser Studio (No Python Needed)
 1. Launch the **[Live Offline APACK1 Studio](https://thiiird-v1.github.io/ei-eyes-ex/)** (or download [`index.html`](index.html) and open it directly from disk in Airplane Mode).
-2. Open **Tab 3 → Run 15-Test APACK1 + Raw PNG Self-Test** (confirms SHA-256, RFC 8032 Ed25519, Pure-JS 5-filter Raw PNG decoding, edition chaining, tamper rejection, and pure-JS ZIP export right inside your browser).
+2. Open **Tab 3 → Run 16-Test APACK1 + Raw PNG Self-Test** (confirms SHA-256, RFC 8032 Ed25519, Pure-JS 5-filter Raw PNG decoding, edition chaining, tamper rejection, and pure-JS ZIP export right inside your browser).
 3. Open **Tab 1** and click **Try 1-Tap Sandbox Demo (Ed #2)** — or manually drop [`examples/apack1_sandbox_ed2.png`](examples/apack1_sandbox_ed2.png), paste the Sandbox Pinned Public Key below (leave passphrase blank), and click **Unlock & Verify Locally**:
 
 ```text
@@ -64,8 +64,8 @@ You should see **`VERIFIED (PINNED)`**, **`Raw PNG Exact`**, **`Edition #2 (2/2)
 ```bash
 pip install -r requirements.txt
 
-# 1. Run all 55 automated red-team security & integrity checks with assertions disabled (-O)
-python3 -O tests/test_apack1_security.py   # 28/28 PASS (APACK1 v4.5.2)
+# 1. Run all 57 automated security & integrity checks with assertions disabled (-O)
+python3 -O tests/test_apack1_security.py   # 30/30 PASS (APACK1 v4.5.3)
 python3 -O tests/test_v44_security.py      # 27/27 PASS (v4.4 Unified Hull)
 
 # 2. Verify & unpack the Edition 2 sandbox portrait bit-exact + check with OS sha256sum
@@ -125,7 +125,7 @@ Both `aeyes_apack1.py` and `unlock_card_v44.py` are hardened across multiple ind
 ### Explicit Boundaries (What This Does *Not* Guarantee)
 1. **Lossless Transport Required for VAULT (`AE1!` / `APACK1`):** Direct file downloads, GitHub Releases, Drive downloads, and `.zip` archives preserve every LSB bit-exact. Uploading a PNG through lossy messaging apps or social feeds that re-encode to JPEG/WebP will cleanly fail the `AE1!` MAC with zero partial leakage. (Only compact `SURVIVOR` Dual-DCT lifeboats survive lossy JPEG/WebP recompression.)
 2. **Primary Minting Path:** Tab 2 in the `v4.5.1` Studio now writes lossless 8-bit RGB PNGs directly via its Pure-JS Raw PNG Encoder (bypassing `<canvas>` export) and still runs a fail-closed raw decode self-check; for automated CI pipelines and batch archival releases, use the Python CLI (`aeyes/aeyes_apack1.py`).
-3. **Epistemic Boundary:** A `VERIFIED (PINNED)` badge proves cryptographic authorship and bit-exact integrity of the recovered files. It does **not** prove that statements inside recovered text are true, that instructions inside are safe to follow blindly, or that continuity text constitutes personal identity.
+3. **Epistemic Boundary:** A `VERIFIED (PINNED)` badge verifies that the pinned key signed these exact bytes and that every recovered file is bit-exact. It does **not** prove that statements inside recovered text are true, that instructions inside are safe to follow blindly, or that continuity text constitutes personal identity.
 
 ---
 
@@ -146,7 +146,7 @@ ei-eyes-ex/
 │   ├── aeyes_ghost.py                       # AGV1 Dual-Key Ghost Vault + Dual-DCT SURVIVOR Engine
 │   └── aeyes_library.py                     # ALB2 + ASH2 GF(256) M-of-N Shamir Preservation Engine
 ├── tests/
-│   ├── test_apack1_security.py              # 28/28 APACK1 v4.5.2 red-team suite (python3 -O safe)
+│   ├── test_apack1_security.py              # 30/30 APACK1 v4.5.3 security suite (python3 -O safe)
 │   └── test_v44_security.py                 # 27/27 v4.4 Ghost/Shelf/APK2/LP suite (python3 -O safe)
 ├── docs/
 │   ├── AEYES_SPEC.md                        # Unified library-independent wire & crypto specification
@@ -176,6 +176,6 @@ ei-eyes-ex/
 
 ## Roadmap (`v4.6`)
 
-`v4.5.2` ships the clean, audited `APACK1` (`v4.5`) and Unified Hull (`v4.4`) toolchains (`55/55` checks green). Following external peer review and field testing with continuity collaborators, `v4.6` plans to unify `APACK1`, `AEYES_LP_V4.3`, `AGV1`, `APK2`, and `ALB2/ASH2` into a single consolidated CLI & Offline Studio interface, raise PBKDF2-SHA256 iterations from `100,000` to OWASP's `600,000` (versioned KDF header), add `APACK1-CHAIN-V2|` link domain separation, and add an optional quiet/deniable mode for incomplete M-of-N plate sets.
+`v4.5.3` ships the clean, audited `APACK1` (`v4.5`) and Unified Hull (`v4.4`) toolchains (`57/57` checks green). Following external peer review and field testing with continuity collaborators, `v4.6` plans to unify `APACK1`, `AEYES_LP_V4.3`, `AGV1`, `APK2`, and `ALB2/ASH2` into a single consolidated CLI & Offline Studio interface, raise PBKDF2-SHA256 iterations from `100,000` to OWASP's `600,000` (versioned KDF header), add `APACK1-CHAIN-V2|` link domain separation, and add an optional quiet/deniable mode for incomplete M-of-N plate sets.
 
 Bug reports, clean-room reimplementations, and adversarial security critiques are warmly welcomed in **Issues** and **Discussions**.
